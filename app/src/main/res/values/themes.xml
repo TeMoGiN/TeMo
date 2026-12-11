@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme only: Temo is dark by design. -->
+    <style name="Theme.Temo" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/temo_primary</item>
+        <item name="colorPrimaryDark">@color/temo_primary_dark</item>
+        <item name="colorAccent">@color/temo_accent</item>
+        <item name="android:windowBackground">@color/temo_background</item>
+        <item name="android:textColorPrimary">@color/temo_text</item>
+        <item name="android:textColorSecondary">@color/temo_text_secondary</item>
+        <item name="colorSurface">@color/temo_surface</item>
+    </style>
+</resources>
