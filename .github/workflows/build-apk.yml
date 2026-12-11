@@ -21,11 +21,11 @@ jobs:
           java-version: "17"
           distribution: "temurin"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      # No Gradle wrapper in the repo yet (gradlew is not committed), so install
-      # Gradle directly. AGP 8.5.2 needs Gradle 8.7+.
+      # The ubuntu runner already ships an Android SDK (ANDROID_HOME is
+      # pre-set), so no setup-android step: v3 of that action tries to
+      # install the obsolete `tools` package and fails. Gradle is installed
+      # directly because the wrapper jar is not committed; AGP 8.5.2 needs
+      # Gradle 8.7+.
       - name: Setup Gradle 8.7
         uses: gradle/actions/setup-gradle@v3
         with:
