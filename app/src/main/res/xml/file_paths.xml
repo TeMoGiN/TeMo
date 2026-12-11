@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Files in Downloads/Temo, shared/opened via FileProvider -->
+    <external-path name="downloads" path="Download/Temo/" />
+    <external-path name="downloads_root" path="Download/" />
+</paths>
