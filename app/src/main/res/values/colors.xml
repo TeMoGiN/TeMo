@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="temo_primary">#4CAF50</color>
+    <color name="temo_primary_dark">#388E3C</color>
+    <color name="temo_accent">#81C784</color>
+    <color name="temo_background">#121212</color>
+    <color name="temo_surface">#1E1E1E</color>
+    <color name="temo_surface_light">#2A2A2A</color>
+    <color name="temo_text">#EDEDED</color>
+    <color name="temo_text_secondary">#AAAAAA</color>
+    <color name="ic_launcher_background">#121212</color>
+</resources>
