@@ -88,4 +88,55 @@
     <string name="crash_copied">Informe copiado</string>
     <string name="crash_close">Cerrar la app</string>
     <string name="crash_prev_title">La app se cerró con un error la última vez</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">Abrir con otra aplicación</string>
+    <string name="player_close">Cerrar</string>
+    <string name="player_play">Reproducir</string>
+    <string name="player_pause">Pausa</string>
+    <string name="player_audio">Archivo de audio</string>
+    <string name="player_missing_file">Este archivo ya no está en el teléfono. Puede que se haya borrado o movido.</string>
+    <string name="player_cannot_play">La aplicación no pudo reproducir este archivo. Prueba a abrirlo con otra aplicación.</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">Empezar aquí</string>
+    <string name="cut_set_end">Terminar aquí</string>
+    <string name="cut_range_none">Corte: sin definir</string>
+    <string name="cut_start_only">El corte empieza en %1$s</string>
+    <string name="cut_range">Corte: de %1$s a %2$s</string>
+    <string name="cut_action">Cortar</string>
+    <string name="cut_working">Cortando…</string>
+    <string name="cut_done">Guardado: %1$s</string>
+    <string name="cut_failed">No se pudo cortar este archivo en la aplicación. Prueba a abrirlo con otra aplicación.</string>
+    <string name="cut_need_start">Primero marca el inicio.</string>
+    <string name="cut_too_short">Elige un rango más largo.</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">Preparando el audio… %1$d%%</string>
+    <string name="preview_preparing_short">Preparando el audio…</string>
+    <string name="preview_failed">No se pudo preparar el audio de este enlace. La descarga sigue funcionando.</string>
+    <string name="preview_play_start">Oír el inicio</string>
+    <string name="preview_play_end">Oír el final</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">con audio</string>
+    <string name="fmt_video_only_detail">solo vídeo</string>
+    <string name="fmt_quality_unknown">la fuente no indica la calidad</string>
+    <string name="fmt_upto">hasta %1$s</string>
+    <string name="fmt_bps">%1$d kbps</string>
+    <string name="clip_listen">Escuchar mientras recortas</string>
+    <string name="clip_frame_switch">Fotograma en cada marca</string>
+    <string name="clip_frame_loading">Obteniendo el fotograma…</string>
+    <string name="clip_frame_at">Fotograma en %1$s</string>
+    <string name="clip_frame_failed">No se pudo mostrar este fotograma</string>
+    <string name="dl_pct">Descargando… %1$d%%</string>
+    <string name="dl_size">Descargando… %1$s</string>
+    <string name="clip_watch_loading">Preparando el clip… %1$s</string>
+    <string name="clip_watch_failed">No se pudo preparar esta parte: %1$s</string>
+    <string name="cut_need_end">Marca primero el final</string>
+    <string name="clip_unreadable">no se pudo leer el archivo</string>
+    <string name="clip_watch_capped">La selección supera los dos minutos, así que el reproductor recibe los dos primeros minutos. Usa la descarga por partes para todo el rango.</string>
+    <string name="clip_watch_selection">Reproducir la selección</string>
+    <string name="dl_size_of_total">Descargando… %1$s de ~%2$s</string>
+    <string name="clip_listen_note">Solo sonido, sin imagen</string>
 </resources>

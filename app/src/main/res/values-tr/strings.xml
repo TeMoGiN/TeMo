@@ -88,4 +88,55 @@
     <string name="crash_copied">Rapor kopyalandı</string>
     <string name="crash_close">Uygulamayı kapat</string>
     <string name="crash_prev_title">Uygulama geçen sefer bir hatayla kapandı</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">Başka bir uygulamayla aç</string>
+    <string name="player_close">Kapat</string>
+    <string name="player_play">Oynat</string>
+    <string name="player_pause">Duraklat</string>
+    <string name="player_audio">Ses dosyası</string>
+    <string name="player_missing_file">Bu dosya artık telefonda yok. Silinmiş veya taşınmış olabilir.</string>
+    <string name="player_cannot_play">Uygulama bu dosyayı oynatamadı. Başka bir uygulamayla açmayı deneyin.</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">Başlangıç burada</string>
+    <string name="cut_set_end">Bitiş burada</string>
+    <string name="cut_range_none">Kesim: henüz ayarlanmadı</string>
+    <string name="cut_start_only">Kesim %1$s değerinden başlıyor</string>
+    <string name="cut_range">Kesim: %1$s - %2$s</string>
+    <string name="cut_action">Kes</string>
+    <string name="cut_working">Kesiliyor…</string>
+    <string name="cut_done">Kaydedildi: %1$s</string>
+    <string name="cut_failed">Bu dosya uygulamada kesilemedi. Başka bir uygulamayla açmayı deneyin.</string>
+    <string name="cut_need_start">Önce başlangıcı işaretleyin.</string>
+    <string name="cut_too_short">Daha uzun bir aralık seçin.</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">Ses hazırlanıyor… %1$d%%</string>
+    <string name="preview_preparing_short">Ses hazırlanıyor…</string>
+    <string name="preview_failed">Bu bağlantı için ses hazırlanamadı. İndirme yine çalışıyor.</string>
+    <string name="preview_play_start">Başlangıcı dinle</string>
+    <string name="preview_play_end">Bitişi dinle</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">sesli</string>
+    <string name="fmt_video_only_detail">sadece video</string>
+    <string name="fmt_quality_unknown">kaynak kaliteyi bildirmiyor</string>
+    <string name="fmt_upto">%1$s değerine kadar</string>
+    <string name="fmt_bps">%1$d kbps</string>
+    <string name="clip_listen">Keserken dinle</string>
+    <string name="clip_frame_switch">Her işarette kare</string>
+    <string name="clip_frame_loading">Kare alınıyor…</string>
+    <string name="clip_frame_at">%1$s anındaki kare</string>
+    <string name="clip_frame_failed">Bu kare gösterilemedi</string>
+    <string name="dl_pct">İndiriliyor… %1$d%%</string>
+    <string name="dl_size">İndiriliyor… %1$s</string>
+    <string name="clip_watch_loading">Klip hazırlanıyor… %1$s</string>
+    <string name="clip_watch_failed">Bu bölüm hazırlanamadı: %1$s</string>
+    <string name="cut_need_end">Önce bitişi işaretle</string>
+    <string name="clip_unreadable">dosya okunamadı</string>
+    <string name="clip_watch_capped">Seçim iki dakikadan uzun, bu yüzden oynatıcı ilk iki dakikayı alır. Aralığın tamamı için parça indirmeyi kullan.</string>
+    <string name="clip_watch_selection">Seçimi oynat</string>
+    <string name="dl_size_of_total">İndiriliyor… %1$s / ~%2$s</string>
+    <string name="clip_listen_note">Sadece ses, görüntü yok</string>
 </resources>

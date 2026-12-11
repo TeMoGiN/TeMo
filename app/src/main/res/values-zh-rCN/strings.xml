@@ -88,4 +88,55 @@
     <string name="crash_copied">报告已复制</string>
     <string name="crash_close">关闭应用</string>
     <string name="crash_prev_title">上次应用因错误关闭</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">用其他应用打开</string>
+    <string name="player_close">关闭</string>
+    <string name="player_play">播放</string>
+    <string name="player_pause">暂停</string>
+    <string name="player_audio">音频文件</string>
+    <string name="player_missing_file">这个文件已经不在手机上了，可能被删除或移动了。</string>
+    <string name="player_cannot_play">应用无法播放这个文件，试试用其他应用打开。</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">从这里开始</string>
+    <string name="cut_set_end">到这里结束</string>
+    <string name="cut_range_none">剪切：尚未设置</string>
+    <string name="cut_start_only">剪切从 %1$s 开始</string>
+    <string name="cut_range">剪切：%1$s 到 %2$s</string>
+    <string name="cut_action">剪切</string>
+    <string name="cut_working">正在剪切…</string>
+    <string name="cut_done">已保存：%1$s</string>
+    <string name="cut_failed">无法在应用内剪切这个文件，试试用其他应用打开。</string>
+    <string name="cut_need_start">请先设置起点。</string>
+    <string name="cut_too_short">请选择更长的范围。</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">正在准备声音… %1$d%%</string>
+    <string name="preview_preparing_short">正在准备声音…</string>
+    <string name="preview_failed">无法为这个链接准备声音。下载仍然可以正常进行。</string>
+    <string name="preview_play_start">听开头</string>
+    <string name="preview_play_end">听结尾</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">含音频</string>
+    <string name="fmt_video_only_detail">仅视频</string>
+    <string name="fmt_quality_unknown">来源未标明清晰度</string>
+    <string name="fmt_upto">最高 %1$s</string>
+    <string name="fmt_bps">%1$d kbps</string>
+    <string name="clip_listen">裁剪时试听</string>
+    <string name="clip_frame_switch">每个标记的画面</string>
+    <string name="clip_frame_loading">正在获取画面…</string>
+    <string name="clip_frame_at">%1$s 处的画面</string>
+    <string name="clip_frame_failed">无法显示此画面</string>
+    <string name="dl_pct">正在下载… %1$d%%</string>
+    <string name="dl_size">正在下载… %1$s</string>
+    <string name="clip_watch_loading">正在准备片段… %1$s</string>
+    <string name="clip_watch_failed">无法准备这一段：%1$s</string>
+    <string name="cut_need_end">请先标记结束位置</string>
+    <string name="clip_unreadable">无法读取该文件</string>
+    <string name="clip_watch_capped">所选范围超过两分钟，播放器只取前两分钟。整段请使用分段下载。</string>
+    <string name="clip_watch_selection">播放所选范围</string>
+    <string name="dl_size_of_total">正在下载… %1$s / 约 %2$s</string>
+    <string name="clip_listen_note">仅声音，无画面</string>
 </resources>

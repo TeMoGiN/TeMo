@@ -88,4 +88,55 @@
     <string name="crash_copied">रिपोर्ट कॉपी हो गई</string>
     <string name="crash_close">ऐप बंद करें</string>
     <string name="crash_prev_title">पिछली बार ऐप गड़बड़ी के साथ बंद हुआ था</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">किसी अन्य ऐप से खोलें</string>
+    <string name="player_close">बंद करें</string>
+    <string name="player_play">चलाएँ</string>
+    <string name="player_pause">रोकें</string>
+    <string name="player_audio">ऑडियो फ़ाइल</string>
+    <string name="player_missing_file">यह फ़ाइल अब फ़ोन पर नहीं है। हो सकता है इसे हटाया या ले जाया गया हो।</string>
+    <string name="player_cannot_play">ऐप इस फ़ाइल को नहीं चला सका। इसे किसी अन्य ऐप से खोलकर देखें।</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">यहाँ से शुरू</string>
+    <string name="cut_set_end">यहाँ तक</string>
+    <string name="cut_range_none">कट: अभी तय नहीं</string>
+    <string name="cut_start_only">कट %1$s से शुरू</string>
+    <string name="cut_range">कट: %1$s से %2$s तक</string>
+    <string name="cut_action">काटें</string>
+    <string name="cut_working">काटा जा रहा है…</string>
+    <string name="cut_done">सेव हुआ: %1$s</string>
+    <string name="cut_failed">यह फ़ाइल ऐप में नहीं काटी जा सकी। इसे किसी अन्य ऐप से खोलकर देखें।</string>
+    <string name="cut_need_start">पहले शुरुआत तय करें।</string>
+    <string name="cut_too_short">थोड़ी लंबी रेंज चुनें।</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">आवाज़ तैयार हो रही है… %1$d%%</string>
+    <string name="preview_preparing_short">आवाज़ तैयार हो रही है…</string>
+    <string name="preview_failed">इस लिंक के लिए आवाज़ तैयार नहीं हो सकी। डाउनलोड फिर भी चलेगा।</string>
+    <string name="preview_play_start">शुरुआत सुनें</string>
+    <string name="preview_play_end">अंत सुनें</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">आवाज़ के साथ</string>
+    <string name="fmt_video_only_detail">सिर्फ़ वीडियो</string>
+    <string name="fmt_quality_unknown">स्रोत क्वालिटी नहीं बताता</string>
+    <string name="fmt_upto">%1$s तक</string>
+    <string name="fmt_bps">%1$d kbps</string>
+    <string name="clip_listen">काटते समय सुनें</string>
+    <string name="clip_frame_switch">हर मार्क पर फ़्रेम</string>
+    <string name="clip_frame_loading">फ़्रेम लाया जा रहा है…</string>
+    <string name="clip_frame_at">%1$s पर फ़्रेम</string>
+    <string name="clip_frame_failed">यह फ़्रेम नहीं दिखाया जा सका</string>
+    <string name="dl_pct">डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="dl_size">डाउनलोड हो रहा है… %1$s</string>
+    <string name="clip_watch_loading">क्लिप तैयार हो रही है… %1$s</string>
+    <string name="clip_watch_failed">यह हिस्सा तैयार नहीं हो सका: %1$s</string>
+    <string name="cut_need_end">पहले अंत चुनें</string>
+    <string name="clip_unreadable">फ़ाइल पढ़ी नहीं जा सकी</string>
+    <string name="clip_watch_capped">चयन दो मिनट से लंबा है, इसलिए प्लेयर को पहले दो मिनट मिलेंगे। पूरी रेंज के लिए हिस्सा डाउनलोड करें।</string>
+    <string name="clip_watch_selection">चयन चलाएँ</string>
+    <string name="dl_size_of_total">डाउनलोड हो रहा है… %1$s / ~%2$s</string>
+    <string name="clip_listen_note">सिर्फ़ आवाज़, तस्वीर नहीं</string>
 </resources>

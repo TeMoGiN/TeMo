@@ -11,8 +11,8 @@ android {
         applicationId = "com.temoogin.temo"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 20
+        versionName = "1.1.18"
 
         // ytdlp-android ships native binaries for these ABIs.
         // ARM only: covers virtually all Android phones (incl. adel's).

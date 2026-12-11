@@ -88,4 +88,55 @@
     <string name="crash_copied">Laporan disalin</string>
     <string name="crash_close">Tutup aplikasi</string>
     <string name="crash_prev_title">Aplikasi terakhir kali tertutup karena galat</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">Buka dengan aplikasi lain</string>
+    <string name="player_close">Tutup</string>
+    <string name="player_play">Putar</string>
+    <string name="player_pause">Jeda</string>
+    <string name="player_audio">Berkas audio</string>
+    <string name="player_missing_file">Berkas ini sudah tidak ada di ponsel. Mungkin sudah dihapus atau dipindahkan.</string>
+    <string name="player_cannot_play">Aplikasi tidak dapat memutar berkas ini. Coba buka dengan aplikasi lain.</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">Mulai di sini</string>
+    <string name="cut_set_end">Selesai di sini</string>
+    <string name="cut_range_none">Potongan: belum diatur</string>
+    <string name="cut_start_only">Potongan mulai %1$s</string>
+    <string name="cut_range">Potongan: %1$s sampai %2$s</string>
+    <string name="cut_action">Potong</string>
+    <string name="cut_working">Memotong…</string>
+    <string name="cut_done">Tersimpan: %1$s</string>
+    <string name="cut_failed">Berkas ini tidak bisa dipotong di aplikasi. Coba buka dengan aplikasi lain.</string>
+    <string name="cut_need_start">Tentukan titik mulai dulu.</string>
+    <string name="cut_too_short">Pilih rentang yang lebih panjang.</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">Menyiapkan suara… %1$d%%</string>
+    <string name="preview_preparing_short">Menyiapkan suara…</string>
+    <string name="preview_failed">Suara untuk tautan ini tidak bisa disiapkan. Unduhan tetap berjalan.</string>
+    <string name="preview_play_start">Dengar awal</string>
+    <string name="preview_play_end">Dengar akhir</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">dengan suara</string>
+    <string name="fmt_video_only_detail">hanya video</string>
+    <string name="fmt_quality_unknown">sumber tidak menyebut kualitas</string>
+    <string name="fmt_upto">hingga %1$s</string>
+    <string name="fmt_bps">%1$d kbps</string>
+    <string name="clip_listen">Dengarkan saat memotong</string>
+    <string name="clip_frame_switch">Bingkai di setiap tanda</string>
+    <string name="clip_frame_loading">Mengambil bingkai…</string>
+    <string name="clip_frame_at">Bingkai di %1$s</string>
+    <string name="clip_frame_failed">Bingkai ini tidak bisa ditampilkan</string>
+    <string name="dl_pct">Mengunduh… %1$d%%</string>
+    <string name="dl_size">Mengunduh… %1$s</string>
+    <string name="clip_watch_loading">Menyiapkan klip… %1$s</string>
+    <string name="clip_watch_failed">Bagian ini tidak bisa disiapkan: %1$s</string>
+    <string name="cut_need_end">Tandai akhir dulu</string>
+    <string name="clip_unreadable">file tidak bisa dibaca</string>
+    <string name="clip_watch_capped">Pilihan lebih dari dua menit, jadi pemutar mendapat dua menit pertama. Gunakan unduh bagian untuk seluruh rentang.</string>
+    <string name="clip_watch_selection">Putar pilihan</string>
+    <string name="dl_size_of_total">Mengunduh… %1$s dari ~%2$s</string>
+    <string name="clip_listen_note">Hanya suara, tanpa gambar</string>
 </resources>

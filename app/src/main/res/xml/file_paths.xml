@@ -3,4 +3,9 @@
     <!-- Files in Downloads/Temo, shared/opened via FileProvider -->
     <external-path name="downloads" path="Download/Temo/" />
     <external-path name="downloads_root" path="Download/" />
+    <!-- Everything inside the app's own cache: preview frames, clip sections
+         and any other temporary file the player can hand out. -->
+    <cache-path name="cache" path="." />
+    <!-- Everything inside the app's private files directory. -->
+    <files-path name="files" path="." />
 </paths>

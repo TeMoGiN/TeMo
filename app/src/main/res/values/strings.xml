@@ -2,58 +2,154 @@
 <resources>
     <string name="app_name">Temo Downloader</string>
 
-    <string name="notif_channel_name">التنزيلات</string>
-    <string name="notif_channel_desc">إشعارات تقدّم التنزيل في Temo Downloader</string>
+    <string name="notif_channel_name">Downloads</string>
+    <string name="notif_channel_desc">Download progress notifications</string>
 
-    <string name="engine_preparing">جارٍ تجهيز محرك التحميل…</string>
-    <string name="engine_ready">المحرك جاهز ✓</string>
-    <string name="engine_ready_version">المحرك جاهز ✓ (yt-dlp %1$s)</string>
-    <string name="engine_error">تعذّر تجهيز المحرك: %1$s</string>
-    <string name="engine_not_ready">المحرك لسه بيجهز، استنى ثواني وحاول تاني</string>
-    <string name="update_engine">تحديث yt-dlp</string>
-    <string name="update_done">تم تحديث yt-dlp لآخر إصدار ✓</string>
-    <string name="update_latest">yt-dlp محدّث لآخر إصدار ✓</string>
-    <string name="update_failed">تعذّر التحديث — تأكد من الإنترنت وحاول تاني</string>
+    <string name="engine_preparing">Preparing the download engine…</string>
+    <string name="engine_ready">Engine ready ✓</string>
+    <string name="engine_ready_version">Engine ready ✓ (yt-dlp %1$s)</string>
+    <string name="engine_error">Could not prepare the engine: %1$s</string>
+    <string name="engine_not_ready">The engine is still starting. Wait a moment and try again.</string>
+    <string name="update_engine">Update download engine</string>
+    <string name="engine_help">The engine is what talks to the sites. Updating it keeps downloads working when sites change.</string>
+    <string name="update_done">Download engine updated ✓</string>
+    <string name="update_latest">Download engine is already up to date ✓</string>
+    <string name="update_failed">Update failed. Check your internet connection and try again.</string>
 
-    <string name="url_hint">الصق أي رابط فيديو أو صوت هنا</string>
-    <string name="paste">لصق</string>
-    <string name="fetch">جلب الجودات</string>
-    <string name="fetching">جارٍ جلب معلومات الفيديو…</string>
+    <string name="url_hint">Paste a video or audio link</string>
+    <string name="paste">Paste</string>
+    <string name="fetch">Get formats</string>
+    <string name="fetching">Getting video info…</string>
 
-    <string name="audio_only">صوت فقط</string>
-    <string name="audio_format_label">صيغة الصوت:</string>
-    <string name="formats_title">اختار الجودة:</string>
+    <string name="audio_only">Audio only</string>
+    <string name="audio_format_label">Audio format</string>
+    <string name="formats_title">Quality</string>
 
-    <string name="clip_only">تحميل مقطع فقط (قص جزء من الفيديو)</string>
-    <string name="clip_start_hint">البداية (د:ث) مثال: 1:30</string>
-    <string name="clip_end_hint">النهاية (د:ث) مثال: 2:45</string>
+    <string name="clip_only">Download part of the video</string>
+    <string name="clip_section_title">Clip range</string>
+    <string name="clip_start_label">Start</string>
+    <string name="clip_end_label">End</string>
+    <string name="clip_range">%1$s  →  %2$s</string>
+    <string name="clip_length">Length %1$s</string>
+    <string name="clip_full_video">Whole video</string>
+    <string name="clip_needs_video">Get the video first so the app knows how long it is</string>
+    <string name="clip_unknown_duration">Video length unknown, the whole video will be downloaded</string>
 
-    <string name="download">تحميل</string>
-    <string name="cancel">إلغاء</string>
-    <string name="downloading">جارٍ التحميل…</string>
-    <string name="download_done">اكتمل التحميل ✓</string>
-    <string name="download_cancelled">تم إلغاء التحميل</string>
-    <string name="eta_seconds">متبقّي %1$d ثانية</string>
+    <string name="download">Download</string>
+    <string name="cancel">Cancel</string>
+    <string name="downloading">Downloading…</string>
+    <string name="download_done">Download complete ✓</string>
+    <string name="download_cancelled">Download cancelled</string>
+    <string name="eta_seconds">%1$d s left</string>
 
-    <string name="history_title">التنزيلات السابقة</string>
-    <string name="history_empty">لسه مفيش تنزيلات — حمّل أول فيديو وهيظهر هنا</string>
-    <string name="clear_history">مسح السجل</string>
-    <string name="open">فتح</string>
-    <string name="share">مشاركة</string>
-    <string name="delete">حذف</string>
-    <string name="share_file">مشاركة الملف</string>
+    <string name="history_title">Recent downloads</string>
+    <string name="history_empty">Nothing downloaded yet. Your downloads will show up here.</string>
+    <string name="clear_history">Clear history</string>
+    <string name="open">Open</string>
+    <string name="share">Share</string>
+    <string name="delete">Delete</string>
+    <string name="share_file">Share file</string>
 
-    <string name="about_text">Temo Downloader — حمّل من أي رابط: بلا إعلانات، بلا تتبّع، وبياناتك مش بتطلع من جهازك. الملفات بتتحفظ في مجلد التنزيلات / Temo.</string>
+    <string name="drawer_open">Open the menu</string>
+    <string name="drawer_close">Close the menu</string>
+    <string name="nav_language">Language</string>
+    <string name="nav_about">About</string>
+    <string name="nav_header_subtitle">Download video and audio from any link</string>
+    <string name="language_title">App language</string>
 
-    <string name="err_empty_url">الصق رابط الفيديو الأول</string>
-    <string name="err_fetch_failed">تعذّر جلب الفيديو — تأكد من الرابط والإنترنت: %1$s</string>
-    <string name="err_no_format">اجلب الجودات واختار جودة الأول</string>
-    <string name="err_already_downloading">في تحميل شغال دلوقتي — استنى لما يخلص</string>
-    <string name="err_bad_clip">وقت المقطع مش صحيح — اكتب البداية والنهاية (د:ث) والنهاية أكبر من البداية</string>
-    <string name="err_clip_too_long">نهاية المقطع أطول من مدة الفيديو</string>
-    <string name="err_download_failed">فشل التحميل: %1$s</string>
-    <string name="err_file_not_found">الملف مش موجود بعد التحميل</string>
-    <string name="err_file_gone">الملف اتمسح من الجهاز</string>
-    <string name="err_no_app_to_open">مفيش تطبيق يفتح نوع الملف ده</string>
-    <string name="clipboard_empty">الحافظة فاضية</string>
+    <string name="about_title">About Temo Downloader</string>
+    <string name="about_body">Temo Downloader saves video and audio from any link. No ads, no tracking, and nothing leaves your phone. Files are saved in the Downloads/Temo folder.</string>
+    <string name="about_text">Temo Downloader saves video and audio from any link. No ads, no tracking, nothing leaves your device. Files are saved in the Downloads/Temo folder.</string>
+    <string name="about_version">Version %1$s</string>
+
+    <string name="fmt_best_quality">Best quality</string>
+    <string name="fmt_video_audio">Video + audio</string>
+    <string name="fmt_video">Video</string>
+    <string name="fmt_audio_only">Audio only</string>
+    <string name="fmt_single_file">Video and audio in one file</string>
+    <string name="fmt_merged">Video + audio (auto-merged)</string>
+    <string name="fmt_best_audio">Best audio</string>
+    <string name="fmt_best_audio_detail">Audio only, highest quality available</string>
+
+    <string name="err_empty_url">Paste the video link first</string>
+    <string name="err_fetch_failed">Could not get the video. Check the link and your connection: %1$s</string>
+    <string name="err_no_format">Get the formats and pick a quality first</string>
+    <string name="err_already_downloading">A download is running. Wait for it to finish.</string>
+    <string name="err_bad_clip">Pick a start and an end, with the end after the start</string>
+    <string name="err_clip_too_long">The end is past the end of the video</string>
+    <string name="err_download_failed">Download failed: %1$s</string>
+    <string name="err_file_not_found">The file was not found after the download</string>
+    <string name="err_file_gone">The file was deleted from the phone</string>
+    <string name="err_no_app_to_open">No app on this phone can open this file type</string>
+    <string name="clipboard_empty">The clipboard is empty</string>
+    <string name="nav_contact">Contact the developer</string>
+    <string name="contact_title">Contact the developer</string>
+    <string name="contact_body">Feature request, or something broken? Open an issue on the project page.</string>
+    <string name="contact_open_issue">Open a GitHub issue</string>
+    <string name="err_no_browser">No browser found. The address is: %1$s</string>
+    <string name="nav_app_update">Check for updates</string>
+    <string name="app_latest">You\'re on the latest version</string>
+    <string name="update_available_title">Update available</string>
+    <string name="update_available_version">Version %1$s is available.</string>
+    <string name="update_download">Download</string>
+    <string name="update_running">An update is already running</string>
+    <string name="about_created">Created by TeMoGiN</string>
+    <string name="preview_title">Preview</string>
+    <string name="crash_title">The app stopped unexpectedly</string>
+    <string name="crash_body">The error was saved on this phone. Copy it and send it to the developer so it can be fixed.</string>
+    <string name="crash_copy">Copy the report</string>
+    <string name="crash_copied">Report copied</string>
+    <string name="crash_close">Close the app</string>
+    <string name="crash_prev_title">The app closed with an error last time</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">Open with another app</string>
+    <string name="player_close">Close</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_audio">Audio file</string>
+    <string name="player_missing_file">This file is no longer on the phone. It may have been deleted or moved.</string>
+    <string name="player_cannot_play">This file could not be played in the app. Try opening it with another app.</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">Start here</string>
+    <string name="cut_set_end">End here</string>
+    <string name="cut_range_none">Cut: not set yet</string>
+    <string name="cut_start_only">Cut starts at %1$s</string>
+    <string name="cut_range">Cut: %1$s to %2$s</string>
+    <string name="cut_action">Cut</string>
+    <string name="cut_working">Cutting…</string>
+    <string name="cut_done">Saved: %1$s</string>
+    <string name="cut_failed">This file could not be cut in the app. Try opening it with another app.</string>
+    <string name="cut_need_start">Set the start point first.</string>
+    <string name="cut_too_short">Pick a longer range.</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">Preparing the sound… %1$d%%</string>
+    <string name="preview_preparing_short">Preparing the sound…</string>
+    <string name="preview_failed">Could not prepare the sound for this link. The download still works.</string>
+    <string name="preview_play_start">Hear the start</string>
+    <string name="preview_play_end">Hear the end</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">with audio</string>
+    <string name="fmt_video_only_detail">video only</string>
+    <string name="fmt_quality_unknown">quality not reported by the source</string>
+    <string name="fmt_upto">up to %1$s</string>
+    <string name="fmt_bps">%1$d kbps</string>
+    <string name="clip_listen">Listen while cutting</string>
+    <string name="clip_frame_switch">Frame at each mark</string>
+    <string name="clip_frame_loading">Getting the frame…</string>
+    <string name="clip_frame_at">Frame at %1$s</string>
+    <string name="clip_frame_failed">Could not show this frame here</string>
+    <string name="dl_pct">Downloading… %1$d%%</string>
+    <string name="dl_size">Downloading… %1$s</string>
+    <string name="clip_watch_loading">Preparing the clip… %1$s</string>
+    <string name="clip_watch_failed">Could not prepare this part: %1$s</string>
+    <string name="cut_need_end">Set the end first</string>
+    <string name="clip_unreadable">the file could not be read</string>
+    <string name="clip_watch_capped">The selection is longer than two minutes, so the player gets the first two minutes. Use the part download for the whole range.</string>
+    <string name="clip_watch_selection">Play the selection</string>
+    <string name="dl_size_of_total">Downloading… %1$s of ~%2$s</string>
+    <string name="clip_listen_note">Sound only, no picture</string>
 </resources>

@@ -88,4 +88,55 @@
     <string name="crash_copied">Отчёт скопирован</string>
     <string name="crash_close">Закрыть приложение</string>
     <string name="crash_prev_title">В прошлый раз приложение закрылось с ошибкой</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">Открыть в другом приложении</string>
+    <string name="player_close">Закрыть</string>
+    <string name="player_play">Воспроизвести</string>
+    <string name="player_pause">Пауза</string>
+    <string name="player_audio">Аудиофайл</string>
+    <string name="player_missing_file">Этого файла больше нет на телефоне. Возможно, он удалён или перемещён.</string>
+    <string name="player_cannot_play">Приложение не смогло воспроизвести этот файл. Попробуйте открыть его в другом приложении.</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">Начало здесь</string>
+    <string name="cut_set_end">Конец здесь</string>
+    <string name="cut_range_none">Обрезка: не задана</string>
+    <string name="cut_start_only">Обрезка с %1$s</string>
+    <string name="cut_range">Обрезка: с %1$s по %2$s</string>
+    <string name="cut_action">Обрезать</string>
+    <string name="cut_working">Обрезка…</string>
+    <string name="cut_done">Сохранено: %1$s</string>
+    <string name="cut_failed">Не удалось обрезать этот файл в приложении. Попробуйте открыть его в другом приложении.</string>
+    <string name="cut_need_start">Сначала отметьте начало.</string>
+    <string name="cut_too_short">Выберите диапазон длиннее.</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">Подготовка звука… %1$d%%</string>
+    <string name="preview_preparing_short">Подготовка звука…</string>
+    <string name="preview_failed">Не удалось подготовить звук для этой ссылки. Загрузка работает как обычно.</string>
+    <string name="preview_play_start">Слушать начало</string>
+    <string name="preview_play_end">Слушать конец</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">со звуком</string>
+    <string name="fmt_video_only_detail">только видео</string>
+    <string name="fmt_quality_unknown">источник не указывает качество</string>
+    <string name="fmt_upto">до %1$s</string>
+    <string name="fmt_bps">%1$d кбит/с</string>
+    <string name="clip_listen">Слушать при обрезке</string>
+    <string name="clip_frame_switch">Кадр на каждой метке</string>
+    <string name="clip_frame_loading">Получаем кадр…</string>
+    <string name="clip_frame_at">Кадр на %1$s</string>
+    <string name="clip_frame_failed">Не удалось показать этот кадр</string>
+    <string name="dl_pct">Загрузка… %1$d%%</string>
+    <string name="dl_size">Загрузка… %1$s</string>
+    <string name="clip_watch_loading">Готовим фрагмент… %1$s</string>
+    <string name="clip_watch_failed">Не удалось подготовить этот фрагмент: %1$s</string>
+    <string name="cut_need_end">Сначала отметьте конец</string>
+    <string name="clip_unreadable">файл не читается</string>
+    <string name="clip_watch_capped">Выбранный диапазон длиннее двух минут, поэтому плеер получит первые две минуты. Для всего диапазона используйте загрузку фрагмента.</string>
+    <string name="clip_watch_selection">Воспроизвести выделенное</string>
+    <string name="dl_size_of_total">Загрузка… %1$s из ~%2$s</string>
+    <string name="clip_listen_note">Только звук, без картинки</string>
 </resources>

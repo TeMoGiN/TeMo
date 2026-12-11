@@ -88,4 +88,55 @@
     <string name="crash_copied">Rapport copié</string>
     <string name="crash_close">Fermer l’application</string>
     <string name="crash_prev_title">L’application s’est fermée sur une erreur la dernière fois</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">Ouvrir avec une autre application</string>
+    <string name="player_close">Fermer</string>
+    <string name="player_play">Lecture</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_audio">Fichier audio</string>
+    <string name="player_missing_file">Ce fichier n\'est plus sur le téléphone. Il a peut-être été supprimé ou déplacé.</string>
+    <string name="player_cannot_play">L\'application n\'a pas pu lire ce fichier. Essayez de l\'ouvrir avec une autre application.</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">Début ici</string>
+    <string name="cut_set_end">Fin ici</string>
+    <string name="cut_range_none">Découpe : pas encore définie</string>
+    <string name="cut_start_only">Découpe à partir de %1$s</string>
+    <string name="cut_range">Découpe : de %1$s à %2$s</string>
+    <string name="cut_action">Découper</string>
+    <string name="cut_working">Découpe en cours…</string>
+    <string name="cut_done">Enregistré : %1$s</string>
+    <string name="cut_failed">Impossible de découper ce fichier dans l\'application. Essayez de l\'ouvrir avec une autre application.</string>
+    <string name="cut_need_start">Marquez d\'abord le début.</string>
+    <string name="cut_too_short">Choisissez une plage plus longue.</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">Préparation du son… %1$d%%</string>
+    <string name="preview_preparing_short">Préparation du son…</string>
+    <string name="preview_failed">Impossible de préparer le son pour ce lien. Le téléchargement fonctionne toujours.</string>
+    <string name="preview_play_start">Écouter le début</string>
+    <string name="preview_play_end">Écouter la fin</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">avec audio</string>
+    <string name="fmt_video_only_detail">vidéo seule</string>
+    <string name="fmt_quality_unknown">la source n\'indique pas la qualité</string>
+    <string name="fmt_upto">jusqu\'à %1$s</string>
+    <string name="fmt_bps">%1$d kbps</string>
+    <string name="clip_listen">Écouter pendant le découpage</string>
+    <string name="clip_frame_switch">Image à chaque repère</string>
+    <string name="clip_frame_loading">Récupération de l\'image…</string>
+    <string name="clip_frame_at">Image à %1$s</string>
+    <string name="clip_frame_failed">Impossible d\'afficher cette image</string>
+    <string name="dl_pct">Téléchargement… %1$d%%</string>
+    <string name="dl_size">Téléchargement… %1$s</string>
+    <string name="clip_watch_loading">Préparation du clip… %1$s</string>
+    <string name="clip_watch_failed">Impossible de préparer cette partie : %1$s</string>
+    <string name="cut_need_end">Marque d\'abord la fin</string>
+    <string name="clip_unreadable">le fichier n\'a pas pu être lu</string>
+    <string name="clip_watch_capped">La sélection dépasse deux minutes : le lecteur reçoit les deux premières minutes. Utilisez le téléchargement par partie pour toute la plage.</string>
+    <string name="clip_watch_selection">Lire la sélection</string>
+    <string name="dl_size_of_total">Téléchargement… %1$s sur ~%2$s</string>
+    <string name="clip_listen_note">Son uniquement, sans image</string>
 </resources>

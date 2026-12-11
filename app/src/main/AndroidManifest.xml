@@ -33,6 +33,21 @@
             </intent-filter>
         </activity>
 
+        <!-- Plays a finished download from the phone, audio or video. -->
+        <activity
+            android:name=".PlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.Temo" />
+
+        <!-- Own process: it must still be able to appear after the main
+             process has died from the crash. -->
+        <activity
+            android:name=".CrashActivity"
+            android:exported="false"
+            android:process=":crash"
+            android:theme="@style/Theme.Temo.Crash" />
+
         <service
             android:name=".DownloadService"
             android:exported="false"

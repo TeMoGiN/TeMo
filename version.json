@@ -1,6 +1,6 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
+  "versionCode": 20,
+  "versionName": "1.1.18",
   "url": "https://github.com/TeMoGiN/TeMo/releases/latest",
-  "notes": "كارت معاينة للفيديو، تحديث المحرك أوتوماتيك، والبحث عن تحديثات."
+  "notes": "The download total is now only ever a number the server states: the size the extractor reports, or the file's own Content-Length asked for before the transfer starts. When the server will not say, the line shows bytes and speed with no total and no percentage, instead of a guess."
 }

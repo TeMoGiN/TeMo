@@ -3,16 +3,32 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Green rounded square -->
+    <!-- Rounded square in the app blue (temo_primary) -->
     <path
-        android:fillColor="#4CAF50"
+        android:fillColor="#2563EB"
         android:pathData="M34,24h40a10,10 0 0 1 10,10v40a10,10 0 0 1 -10,10H34a10,10 0 0 1 -10,-10V34a10,10 0 0 1 10,-10z" />
-    <!-- White download arrow -->
+    <!-- Music note stem -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M48,34h12v20h10L54,70 38,54h10z" />
-    <!-- Tray -->
+        android:pathData="M47,27h9v30h-9z" />
+    <!-- Music note flag -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M38,76h32v6H38z" />
+        android:pathData="M56,27C66,31 73,37 73,47C73,51 72,54 70,56C71,48 66,41 56,38Z" />
+    <!-- Download arrow head, doubling as the note's second beat -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,55h34l-17,26z" />
+    <!-- Gap so the note head stays separate from the arrow head -->
+    <group
+        android:pivotX="36"
+        android:pivotY="70"
+        android:rotation="-20">
+        <path
+            android:fillColor="#2563EB"
+            android:pathData="M21.5,70a14.5,11.5 0 1,0 29,0a14.5,11.5 0 1,0 -29,0z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M26,70a10,7.5 0 1,0 20,0a10,7.5 0 1,0 -20,0z" />
+    </group>
 </vector>

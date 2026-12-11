@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="temo_primary">#4CAF50</color>
-    <color name="temo_primary_dark">#388E3C</color>
-    <color name="temo_accent">#81C784</color>
+    <!-- Temo blue palette: clear primary blue, darker variant, lighter accent. -->
+    <color name="temo_primary">#2563EB</color>
+    <color name="temo_primary_dark">#1E40AF</color>
+    <color name="temo_accent">#60A5FA</color>
+    <color name="temo_on_primary">#FFFFFF</color>
+
+    <!-- Dark surfaces stay dark, as before. -->
     <color name="temo_background">#121212</color>
     <color name="temo_surface">#1E1E1E</color>
     <color name="temo_surface_light">#2A2A2A</color>
+
+    <color name="temo_outline">#2F3A4F</color>
+    <color name="temo_selected">#1B2A4A</color>
+
     <color name="temo_text">#EDEDED</color>
     <color name="temo_text_secondary">#AAAAAA</color>
-    <color name="ic_launcher_background">#121212</color>
+    <!-- Launcher icon background: the app blue carries the icon. -->
+    <color name="ic_launcher_background">#1E40AF</color>
 </resources>

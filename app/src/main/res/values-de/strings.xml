@@ -88,4 +88,55 @@
     <string name="crash_copied">Bericht kopiert</string>
     <string name="crash_close">App schließen</string>
     <string name="crash_prev_title">Die App wurde beim letzten Mal mit einem Fehler beendet</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">Mit einer anderen App öffnen</string>
+    <string name="player_close">Schließen</string>
+    <string name="player_play">Abspielen</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_audio">Audiodatei</string>
+    <string name="player_missing_file">Diese Datei ist nicht mehr auf dem Telefon. Sie wurde vielleicht gelöscht oder verschoben.</string>
+    <string name="player_cannot_play">Die App konnte diese Datei nicht abspielen. Öffne sie mit einer anderen App.</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">Start hier</string>
+    <string name="cut_set_end">Ende hier</string>
+    <string name="cut_range_none">Schnitt: noch nicht gesetzt</string>
+    <string name="cut_start_only">Schnitt ab %1$s</string>
+    <string name="cut_range">Schnitt: %1$s bis %2$s</string>
+    <string name="cut_action">Schneiden</string>
+    <string name="cut_working">Wird geschnitten…</string>
+    <string name="cut_done">Gespeichert: %1$s</string>
+    <string name="cut_failed">Diese Datei konnte in der App nicht geschnitten werden. Öffne sie mit einer anderen App.</string>
+    <string name="cut_need_start">Setze zuerst den Startpunkt.</string>
+    <string name="cut_too_short">Wähle einen längeren Bereich.</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">Ton wird vorbereitet… %1$d%%</string>
+    <string name="preview_preparing_short">Ton wird vorbereitet…</string>
+    <string name="preview_failed">Der Ton für diesen Link konnte nicht vorbereitet werden. Der Download funktioniert weiterhin.</string>
+    <string name="preview_play_start">Anfang hören</string>
+    <string name="preview_play_end">Ende hören</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">mit Ton</string>
+    <string name="fmt_video_only_detail">nur Video</string>
+    <string name="fmt_quality_unknown">Quelle nennt keine Qualität</string>
+    <string name="fmt_upto">bis zu %1$s</string>
+    <string name="fmt_bps">%1$d kbps</string>
+    <string name="clip_listen">Beim Zuschneiden anhören</string>
+    <string name="clip_frame_switch">Bild an jeder Marke</string>
+    <string name="clip_frame_loading">Bild wird geladen…</string>
+    <string name="clip_frame_at">Bild bei %1$s</string>
+    <string name="clip_frame_failed">Dieses Bild konnte nicht geladen werden</string>
+    <string name="dl_pct">Wird heruntergeladen… %1$d%%</string>
+    <string name="dl_size">Wird heruntergeladen… %1$s</string>
+    <string name="clip_watch_loading">Ausschnitt wird vorbereitet… %1$s</string>
+    <string name="clip_watch_failed">Dieser Teil konnte nicht vorbereitet werden: %1$s</string>
+    <string name="cut_need_end">Markiere zuerst das Ende</string>
+    <string name="clip_unreadable">die Datei konnte nicht gelesen werden</string>
+    <string name="clip_watch_capped">Die Auswahl ist länger als zwei Minuten, daher bekommt der Player die ersten zwei Minuten. Nutze für den ganzen Bereich den Teil-Download.</string>
+    <string name="clip_watch_selection">Auswahl abspielen</string>
+    <string name="dl_size_of_total">Wird heruntergeladen… %1$s von ~%2$s</string>
+    <string name="clip_listen_note">Nur Ton, kein Bild</string>
 </resources>

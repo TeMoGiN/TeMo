@@ -101,4 +101,55 @@
     <string name="crash_copied">اتنسخ التقرير</string>
     <string name="crash_close">اقفل التطبيق</string>
     <string name="crash_prev_title">آخر مرة التطبيق قفل بسبب خطأ</string>
+
+    <!-- In-app player for finished downloads -->
+    <string name="player_open_with">افتحه ببرنامج تاني</string>
+    <string name="player_close">قفل</string>
+    <string name="player_play">تشغيل</string>
+    <string name="player_pause">إيقاف مؤقت</string>
+    <string name="player_audio">ملف صوت</string>
+    <string name="player_missing_file">الملف مش موجود على الموبايل خلاص. ممكن يكون اتمسح أو اتنقل.</string>
+    <string name="player_cannot_play">البرنامج مقدرش يشغّل الملف ده. جرّب تفتحه ببرنامج تاني.</string>
+
+    <!-- Cut marks in the player -->
+    <string name="cut_set_start">من هنا</string>
+    <string name="cut_set_end">لهنا</string>
+    <string name="cut_range_none">القص: لسه محددتش</string>
+    <string name="cut_start_only">القص من %1$s</string>
+    <string name="cut_range">القص من %1$s لـ %2$s</string>
+    <string name="cut_action">اقص</string>
+    <string name="cut_working">بيقص…</string>
+    <string name="cut_done">اتحفظ: %1$s</string>
+    <string name="cut_failed">الملف ده مقدرناش نقصه جوه البرنامج. جرّب تفتحه ببرنامج تاني.</string>
+    <string name="cut_need_start">حدد بداية القص الأول.</string>
+    <string name="cut_too_short">اختار مدى أطول.</string>
+
+    <!-- Sound preview in the clip card -->
+    <string name="preview_preparing">بيجهّز الصوت… %1$d%%</string>
+    <string name="preview_preparing_short">بيجهّز الصوت…</string>
+    <string name="preview_failed">مقدرناش نجهّز الصوت للرابط ده. التحميل نفسه شغال عادي.</string>
+    <string name="preview_play_start">اسمع البداية</string>
+    <string name="preview_play_end">اسمع النهاية</string>
+
+    <!-- Real numbers on the quality rows -->
+    <string name="fmt_with_audio">بالصوت</string>
+    <string name="fmt_video_only_detail">فيديو بس</string>
+    <string name="fmt_quality_unknown">المصدر مبيقولش الجودة</string>
+    <string name="fmt_upto">لحد %1$s</string>
+    <string name="fmt_bps">%1$d كيلوبت</string>
+    <string name="clip_listen">اسمع أثناء القص</string>
+    <string name="clip_frame_switch">صورة عند كل علامة</string>
+    <string name="clip_frame_loading">بيجيب الصورة…</string>
+    <string name="clip_frame_at">الصورة عند %1$s</string>
+    <string name="clip_frame_failed">مش عارف يجيب الصورة هنا</string>
+    <string name="dl_pct">بيحمّل… %1$d%%</string>
+    <string name="dl_size">بيحمّل… %1$s</string>
+    <string name="clip_watch_loading">بيجهّز المقطع… %1$s</string>
+    <string name="clip_watch_failed">مش عارف يجهّز الجزء ده: %1$s</string>
+    <string name="cut_need_end">حدد النهاية الأول</string>
+    <string name="clip_unreadable">الملف مش مقروء</string>
+    <string name="clip_watch_capped">المدى اللي اخترته أطول من دقيقتين، فالمشغل هياخد أول دقيقتين. استخدم تحميل المقطع لو عايز المدى كله.</string>
+    <string name="clip_watch_selection">شغّل المدى المحدد</string>
+    <string name="dl_size_of_total">بيحمّل… %1$s من حوالي %2$s</string>
+    <string name="clip_listen_note">صوت بس، من غير صورة</string>
 </resources>
