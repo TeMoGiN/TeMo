@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Temo Downloader</string>
+
+    <string name="notif_channel_name">التنزيلات</string>
+    <string name="notif_channel_desc">إشعارات تقدّم التنزيل في Temo Downloader</string>
+
+    <string name="engine_preparing">جارٍ تجهيز محرك التحميل…</string>
+    <string name="engine_ready">المحرك جاهز ✓</string>
+    <string name="engine_ready_version">المحرك جاهز ✓ (yt-dlp %1$s)</string>
+    <string name="engine_error">تعذّر تجهيز المحرك: %1$s</string>
+    <string name="engine_not_ready">المحرك لسه بيجهز، استنى ثواني وحاول تاني</string>
+    <string name="update_engine">تحديث محرك التحميل</string>
+    <string name="engine_help">المحرك هو اللي بيتكلم مع المواقع. تحديثه بيخلي التحميل شغال لما المواقع تتغير.</string>
+    <string name="update_done">تم تحديث محرك التحميل ✓</string>
+    <string name="update_latest">محرك التحميل محدّث لآخر إصدار ✓</string>
+    <string name="update_failed">تعذّر التحديث — تأكد من الإنترنت وحاول تاني</string>
+
+    <string name="url_hint">الصق أي رابط فيديو أو صوت هنا</string>
+    <string name="paste">لصق</string>
+    <string name="fetch">جلب الجودات</string>
+    <string name="fetching">جارٍ جلب معلومات الفيديو…</string>
+
+    <string name="audio_only">صوت فقط</string>
+    <string name="audio_format_label">صيغة الصوت</string>
+    <string name="formats_title">الجودة</string>
+
+    <string name="clip_only">تحميل مقطع فقط (قص جزء من الفيديو)</string>
+    <string name="clip_section_title">مدة المقطع</string>
+    <string name="clip_start_label">البداية</string>
+    <string name="clip_end_label">النهاية</string>
+    <string name="clip_range">%1$s  ←  %2$s</string>
+    <string name="clip_length">المدة %1$s</string>
+    <string name="clip_full_video">الفيديو كله</string>
+    <string name="clip_needs_video">اجلب الفيديو الأول عشان التطبيق يعرف مدته</string>
+    <string name="clip_unknown_duration">مدة الفيديو غير معروفة، هيتم تحميل الفيديو كله</string>
+
+    <string name="download">تحميل</string>
+    <string name="cancel">إلغاء</string>
+    <string name="downloading">جارٍ التحميل…</string>
+    <string name="download_done">اكتمل التحميل ✓</string>
+    <string name="download_cancelled">تم إلغاء التحميل</string>
+    <string name="eta_seconds">متبقّي %1$d ثانية</string>
+
+    <string name="history_title">التنزيلات السابقة</string>
+    <string name="history_empty">لسه مفيش تنزيلات — حمّل أول فيديو وهيظهر هنا</string>
+    <string name="clear_history">مسح السجل</string>
+    <string name="open">فتح</string>
+    <string name="share">مشاركة</string>
+    <string name="delete">حذف</string>
+    <string name="share_file">مشاركة الملف</string>
+
+    <string name="drawer_open">فتح القائمة</string>
+    <string name="drawer_close">غلق القائمة</string>
+    <string name="nav_language">اللغة</string>
+    <string name="nav_about">عن البرنامج</string>
+    <string name="nav_header_subtitle">حمّل فيديو وصوت من أي رابط</string>
+    <string name="language_title">لغة التطبيق</string>
+
+    <string name="about_title">عن Temo Downloader</string>
+    <string name="about_body">Temo Downloader بينزّل الفيديو والصوت من أي رابط. بلا إعلانات، بلا تتبّع، ومفيش أي حاجة بتطلع من موبايلك. الملفات بتتحفظ في مجلد Downloads/Temo.</string>
+    <string name="about_text">Temo Downloader — حمّل من أي رابط: بلا إعلانات، بلا تتبّع، وبياناتك مش بتطلع من جهازك. الملفات بتتحفظ في مجلد التنزيلات / Temo.</string>
+    <string name="about_version">الإصدار %1$s</string>
+
+    <string name="fmt_best_quality">أفضل جودة</string>
+    <string name="fmt_video_audio">فيديو + صوت</string>
+    <string name="fmt_video">فيديو</string>
+    <string name="fmt_audio_only">صوت فقط</string>
+    <string name="fmt_single_file">فيديو وصوت في ملف واحد</string>
+    <string name="fmt_merged">فيديو + صوت (دمج تلقائي)</string>
+    <string name="fmt_best_audio">أفضل صوت</string>
+    <string name="fmt_best_audio_detail">صوت فقط بأعلى جودة متاحة</string>
+
+    <string name="err_empty_url">الصق رابط الفيديو الأول</string>
+    <string name="err_fetch_failed">تعذّر جلب الفيديو — تأكد من الرابط والإنترنت: %1$s</string>
+    <string name="err_no_format">اجلب الجودات واختار جودة الأول</string>
+    <string name="err_already_downloading">في تحميل شغال دلوقتي — استنى لما يخلص</string>
+    <string name="err_bad_clip">اختار بداية ونهاية، والنهاية بعد البداية</string>
+    <string name="err_clip_too_long">نهاية المقطع بعد آخر الفيديو</string>
+    <string name="err_download_failed">فشل التحميل: %1$s</string>
+    <string name="err_file_not_found">الملف مش موجود بعد التحميل</string>
+    <string name="err_file_gone">الملف اتمسح من الجهاز</string>
+    <string name="err_no_app_to_open">مفيش تطبيق يفتح نوع الملف ده</string>
+    <string name="clipboard_empty">الحافظة فاضية</string>
+    <string name="nav_contact">تواصل مع المطوّر</string>
+    <string name="contact_title">تواصل مع المطوّر</string>
+    <string name="contact_body">عندك طلب ميزة أو حاجة مش شغالة؟ افتح issue على صفحة المشروع.</string>
+    <string name="contact_open_issue">افتح issue على GitHub</string>
+    <string name="err_no_browser">مفيش متصفح على الجهاز. العنوان: %1$s</string>
+    <string name="nav_app_update">تحقق من التحديثات</string>
+    <string name="app_latest">إنت على آخر إصدار</string>
+    <string name="update_available_title">فيه تحديث متاح</string>
+    <string name="update_available_version">الإصدار %1$s متاح.</string>
+    <string name="update_download">تحميل</string>
+    <string name="update_running">فيه تحديث شغال بالفعل</string>
+    <string name="about_created">Created by TeMoGiN</string>
+    <string name="preview_title">معاينة</string>
+    <string name="crash_title">التطبيق وقف فجأة</string>
+    <string name="crash_body">الخطأ اتسجل على الموبايل. انسخه وابعته للمطوّر عشان يتصلح.</string>
+    <string name="crash_copy">انسخ التقرير</string>
+    <string name="crash_copied">اتنسخ التقرير</string>
+    <string name="crash_close">اقفل التطبيق</string>
+    <string name="crash_prev_title">آخر مرة التطبيق قفل بسبب خطأ</string>
+</resources>
