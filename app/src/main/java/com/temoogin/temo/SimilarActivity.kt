@@ -150,6 +150,14 @@ class SimilarActivity : AppCompatActivity() {
                 } else {
                     channelGroup(identity)
                 }
+                val reason = if (byName.isEmpty() && second.isEmpty()) SimilarVideos.lastError else null
+                if (reason != null) {
+                    // Nothing came back and the engine said why: say it, instead of
+                    // showing the empty state as if there were simply no matches.
+                    setBusy(false)
+                    showError(reason)
+                    return@launch
+                }
                 render(byName, second, actor, identity)
                 saveState(link, etTitle.text.toString(), etActor.text.toString(), byName, second)
                 setBusy(false)

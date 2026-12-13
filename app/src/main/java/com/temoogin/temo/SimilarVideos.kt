@@ -106,12 +106,32 @@ object SimilarVideos {
         return found.take(6)
     }
 
+    /**
+     * Why the last lookup came back empty, in the engine's own words, or null when
+     * the engine simply found nothing. Without this a failing search page and a
+     * genuine "no matches" looked the same on the screen.
+     */
+    var lastError: String? = null
+        private set
+
     /** Runs one YouTube search through yt-dlp and returns the rows it found. */
     fun search(query: String, limit: Int = LIMIT): List<SimilarItem> {
+        lastError = null
         if (query.isBlank()) return emptyList()
         val request = YoutubeDLRequest("ytsearch" + limit + ":" + query)
         addSearchOptions(request)
-        return parseEntries(YoutubeDL.getInstance().execute(request, PROCESS_ID).out, "")
+        val response = YoutubeDL.getInstance().execute(request, PROCESS_ID)
+        val rows = parseEntries(response.out, "")
+        if (rows.isEmpty()) {
+            val said = response.err.lineSequence()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .filterNot { it.startsWith("WARNING") }
+                .lastOrNull()
+            lastError = said
+                ?: if (response.exitCode != 0) "exit " + response.exitCode else null
+        }
+        return rows
     }
 
     /** The source channel's own videos, used when no actor name was given. */
