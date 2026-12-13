@@ -174,4 +174,7 @@
     <string name="similar_views">%1$s views</string>
     <string name="similar_no_title">No video name to search for</string>
     <string name="similar_thumb">Video thumbnail</string>
+    <string name="update_downloading">Downloading the update… %1$d%%</string>
+    <string name="update_preparing">Opening the installer…</string>
+    <string name="update_no_permission">The file is ready at %1$s. Allow Temo to install apps, then open it from there.</string>
 </resources>

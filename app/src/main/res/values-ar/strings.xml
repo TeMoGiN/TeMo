@@ -174,4 +174,7 @@
     <string name="similar_views">%1$s مشاهدة</string>
     <string name="similar_no_title">لا يوجد اسم فيديو نبحث به</string>
     <string name="similar_thumb">صورة الفيديو</string>
+    <string name="update_downloading">جارٍ تنزيل التحديث… %1$d٪</string>
+    <string name="update_preparing">جارٍ فتح المثبّت…</string>
+    <string name="update_no_permission">الملف جاهز في %1$s. اسمح لتيمو بتثبيت التطبيقات ثم افتحه من هناك.</string>
 </resources>

@@ -137,6 +137,9 @@ class SimilarActivity : AppCompatActivity() {
                         .firstOrNull()
                         ?.let { etActor.setText(it) }
                 }
+                val category = SimilarSources.classify(
+                    identity.webpageUrl, identity.uploader, identity.title
+                )
                 val base = SimilarVideos.cleanTitle(etTitle.text.toString())
                 val actor = etActor.text.toString().trim()
                 if (base.isBlank()) {
@@ -158,7 +161,7 @@ class SimilarActivity : AppCompatActivity() {
                     showError(reason)
                     return@launch
                 }
-                render(byName, second, actor, identity)
+                render(byName, second, actor, identity, category)
                 saveState(link, etTitle.text.toString(), etActor.text.toString(), byName, second)
                 setBusy(false)
             } catch (c: kotlinx.coroutines.CancellationException) {
@@ -187,7 +190,8 @@ class SimilarActivity : AppCompatActivity() {
         byName: List<SimilarItem>,
         second: List<SimilarItem>,
         actor: String,
-        identity: VideoIdentity
+        identity: VideoIdentity,
+        category: SimilarCategory
     ) {
         val first = SimilarVideos.merge(listOf(byName), identity.videoId)
         val firstIds = first.map { it.id }.toHashSet()
@@ -212,7 +216,14 @@ class SimilarActivity : AppCompatActivity() {
 
         val total = first.size + other.size
         tvEmpty.visibility = if (total == 0) View.VISIBLE else View.GONE
-        tvStatus.text = if (total == 0) "" else getString(R.string.similar_count, total)
+        // What was routed to, and what could not answer: a source that returns nothing
+        // shows up here instead of vanishing from the screen.
+        val routed = SimilarSources.statusLine(category)
+        tvStatus.text = when {
+            total == 0 -> routed
+            routed.isBlank() -> getString(R.string.similar_count, total)
+            else -> getString(R.string.similar_count, total) + " · " + routed
+        }
         btnBrowser.visibility = View.VISIBLE
     }
 
@@ -323,6 +334,9 @@ class SimilarActivity : AppCompatActivity() {
                     channelId = "",
                     videoId = "",
                     webpageUrl = state.optString("link")
+                ),
+                SimilarSources.classify(
+                    state.optString("link"), "", state.optString("title")
                 )
             )
         } catch (e: Exception) {

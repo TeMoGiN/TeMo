@@ -709,12 +709,56 @@ class MainActivity : AppCompatActivity() {
             .setTitle(R.string.update_available_title)
             .setMessage(message)
         if (release.url.isNotBlank()) {
-            builder.setPositiveButton(R.string.update_download) { _, _ -> openUrl(release.url) }
+            builder.setPositiveButton(R.string.update_download) { _, _ -> downloadAndInstall(release) }
             builder.setNegativeButton(android.R.string.cancel, null)
         } else {
             builder.setPositiveButton(android.R.string.ok, null)
         }
         builder.show()
+    }
+
+    /**
+     * Fetches the release file with real progress, then hands it to Android's installer.
+     * The install tap is the user's, as the platform requires; if the phone has not
+     * allowed Temo to install packages, the file's path is shown instead of failing.
+     */
+    private fun downloadAndInstall(release: LatestRelease) {
+        val progress = AlertDialog.Builder(this)
+            .setTitle(R.string.update_available_title)
+            .setMessage(getString(R.string.update_downloading, 0))
+            .setCancelable(false)
+            .create()
+        progress.show()
+        lifecycleScope.launch {
+            try {
+                val file = AppUpdater.download(
+                    this@MainActivity, release.url, release.versionName
+                ) { percent ->
+                    runOnUiThread {
+                        progress.setMessage(getString(R.string.update_downloading, percent))
+                    }
+                }
+                progress.setMessage(getString(R.string.update_preparing))
+                val where = if (AppUpdater.canInstall(this@MainActivity)) {
+                    AppUpdater.install(this@MainActivity, file)
+                } else {
+                    file.absolutePath
+                }
+                progress.dismiss()
+                if (where != null) {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setMessage(getString(R.string.update_no_permission, where))
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+            } catch (e: Exception) {
+                progress.dismiss()
+                AlertDialog.Builder(this@MainActivity)
+                    .setMessage(getString(R.string.update_failed, e.message ?: e.toString()))
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+        }
     }
 
     // ---------- fetch ----------
