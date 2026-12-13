@@ -33,14 +33,6 @@
             </intent-filter>
         </activity>
 
-        <!-- «فيديوهات مشابهة»: videos like the one in the link, by name and actor. -->
-        <activity
-            android:name=".SimilarActivity"
-            android:exported="false"
-            android:parentActivityName=".MainActivity"
-            android:theme="@style/Theme.Temo"
-            android:windowSoftInputMode="adjustResize" />
-
         <!-- Plays a finished download from the phone, audio or video. -->
         <activity
             android:name=".PlayerActivity"

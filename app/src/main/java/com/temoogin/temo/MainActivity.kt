@@ -308,10 +308,6 @@ class MainActivity : AppCompatActivity() {
         navView.setNavigationItemSelectedListener { item ->
             drawerLayout.closeDrawer(GravityCompat.START)
             when (item.itemId) {
-                R.id.nav_similar -> {
-                    startActivity(SimilarActivity.intent(this, etUrl.text.toString().trim()))
-                    true
-                }
                 R.id.nav_language -> {
                     showLanguageDialog()
                     true
