@@ -152,4 +152,26 @@
     <string name="clip_watch_selection">Play the selection</string>
     <string name="dl_size_of_total">Downloading… %1$s of ~%2$s</string>
     <string name="clip_listen_note">Sound only, no picture</string>
+
+    <!-- «فيديوهات مشابهة»: the similar videos screen -->
+    <string name="nav_similar">Similar videos</string>
+    <string name="similar_title">Similar videos</string>
+    <string name="similar_link_hint">Video link</string>
+    <string name="similar_title_hint">Video name</string>
+    <string name="similar_actor_hint">Actor name (optional)</string>
+    <string name="similar_actor_note">Leave the actor empty and the second list comes from the same channel.</string>
+    <string name="similar_search">Search</string>
+    <string name="similar_searching">Searching…</string>
+    <string name="similar_group_title">Same name</string>
+    <string name="similar_group_actor">Same actor: %1$s</string>
+    <string name="similar_group_channel">From the same channel</string>
+    <string name="similar_empty">No similar videos found</string>
+    <string name="similar_error">The search failed: %1$s</string>
+    <string name="similar_open_browser">Open the search in YouTube</string>
+    <string name="similar_copied">Link copied</string>
+    <string name="similar_engine">The download engine is still starting</string>
+    <string name="similar_count">%1$d results</string>
+    <string name="similar_views">%1$s views</string>
+    <string name="similar_no_title">No video name to search for</string>
+    <string name="similar_thumb">Video thumbnail</string>
 </resources>

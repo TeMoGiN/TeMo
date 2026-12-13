@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:checkableBehavior="none">
+        <!-- «فيديوهات مشابهة» sits first: it is a place, not a setting -->
+        <item
+            android:id="@+id/nav_similar"
+            android:icon="@drawable/ic_similar"
+            android:title="@string/nav_similar" />
         <item
             android:id="@+id/nav_language"
             android:icon="@drawable/ic_language"

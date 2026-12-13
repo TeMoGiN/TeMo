@@ -1,0 +1,229 @@
+package com.temoogin.temo
+
+import com.yausername.youtubedl_android.YoutubeDL
+import com.yausername.youtubedl_android.YoutubeDLRequest
+import org.json.JSONObject
+import java.util.Locale
+
+/** One row in the «فيديوهات مشابهة» list. */
+data class SimilarItem(
+    val id: String,
+    val title: String,
+    val channel: String,
+    val durationSec: Long,
+    val viewCount: Long,
+    val thumbnail: String
+) {
+    /** The link the main screen downloads from. */
+    val url: String get() = "https://www.youtube.com/watch?v=" + id
+}
+
+/** One titled group of rows: «بنفس الاسم», «بنفس الممثل» or «من نفس القناة». */
+data class SimilarGroup(val label: String, val items: List<SimilarItem>)
+
+/**
+ * Finds videos like the one the user pasted.
+ *
+ * yt-dlp is the only search engine the app has, and the only site it can
+ * search is YouTube (`ytsearchN:query`). Everything happens on the device:
+ * no key, no account, no server, the same as the rest of the app.
+ */
+object SimilarVideos {
+
+    /** One process id for the whole screen, so a running search can be stopped. */
+    private const val PROCESS_ID = "temo-similar"
+
+    /** Rows asked for per query. Twenty is what YouTube's own search page shows. */
+    const val LIMIT = 20
+
+    /** Words that describe the upload rather than the video. */
+    private val NOISE = listOf(
+        "1080p", "720p", "480p", "360p", "2160p", "4k", "8k", "hd", "full hd", "fhd", "uhd",
+        "x264", "x265", "h264", "h265", "hevc", "aac", "mp4", "mkv", "web-dl", "webdl",
+        "webrip", "hdcam", "bluray", "bdrip", "hdtv", "official video", "official audio",
+        "lyrics video", "lyric video", "كلمات", "جودة عالية", "جودة", "أون لاين", "اون لاين",
+        "مترجم", "مترجمة", "مدبلج", "حصري", "youtube", "يوتيوب", "تحميل", "تنزيل", "download"
+    )
+
+    /** Segments of a title that name people rather than the video. */
+    private val CREDIT_WORDS = listOf(
+        "بطولة", "تمثيل", "إخراج", "اخراج", "تأليف", "قصة", "سيناريو", "حوار",
+        "starring", "cast", "directed by", "director", "written by", "produced by"
+    )
+
+    /**
+     * The search text for a title: links, brackets and quality words out,
+     * credit segments dropped, twelve words at most.
+     */
+    fun cleanTitle(raw: String): String {
+        var text = raw
+        text = text.replace(Regex("""https?://\S+"""), " ")
+        text = text.replace(Regex("""[\[\(\{][^\]\)\}]*[\]\)\}]"""), " ")
+        val segments = text.split('|', '•', '·', '\n', '/')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .filter { segment ->
+                val lower = segment.lowercase(Locale.ROOT)
+                CREDIT_WORDS.none { lower.contains(it) }
+            }
+        var joined = if (segments.isEmpty()) text else segments.joinToString(" ")
+        for (word in NOISE) {
+            joined = joined.replace(
+                Regex(
+                    """(?<![\p{L}\p{N}])""" + Regex.escape(word) + """(?![\p{L}\p{N}])""",
+                    RegexOption.IGNORE_CASE
+                ),
+                " "
+            )
+        }
+        joined = joined.replace(Regex("""[_\-–—]+"""), " ")
+        joined = joined.replace(Regex("""\s+"""), " ").trim().trim('.', ',', ':', ';')
+        return joined.split(' ').filter { it.isNotBlank() }.take(12).joinToString(" ")
+    }
+
+    /**
+     * Names that read like a credit line in the title or the description, so
+     * the actor field can open with something instead of nothing. He can
+     * always type over it.
+     */
+    fun suggestActors(title: String, description: String): List<String> {
+        val text = title + "\n" + description
+        val found = LinkedHashSet<String>()
+        val pattern = Regex(
+            """(?:بطولة|تمثيل|يشارك في البطولة|starring|cast)\s*[:\-]?\s*([^\n|•]{3,160})""",
+            RegexOption.IGNORE_CASE
+        )
+        for (match in pattern.findAll(text)) {
+            val names = match.groupValues[1]
+                .split(Regex("""\s*[,،&+/]\s*|\s+و\s+|\s+and\s+"""))
+                .map { it.trim().trim('.', '-', ':', '"', '\'', '«', '»') }
+                .filter { it.length in 3..40 }
+                .filter { name -> name.split(' ').size in 1..4 }
+                .filter { name -> name.any { it.isLetter() } }
+            found.addAll(names)
+            if (found.size >= 6) break
+        }
+        return found.take(6)
+    }
+
+    /** Runs one YouTube search through yt-dlp and returns the rows it found. */
+    fun search(query: String, limit: Int = LIMIT): List<SimilarItem> {
+        if (query.isBlank()) return emptyList()
+        val request = YoutubeDLRequest("ytsearch" + limit + ":" + query)
+        addSearchOptions(request)
+        return parseEntries(YoutubeDL.getInstance().execute(request, PROCESS_ID).out, "")
+    }
+
+    /** The source channel's own videos, used when no actor name was given. */
+    fun channelVideos(channelId: String, channelName: String, limit: Int = 15): List<SimilarItem> {
+        if (!channelId.startsWith("UC")) return emptyList()
+        val request = YoutubeDLRequest("https://www.youtube.com/channel/" + channelId + "/videos")
+        addSearchOptions(request)
+        request.addOption("--playlist-end", limit.toString())
+        return parseEntries(YoutubeDL.getInstance().execute(request, PROCESS_ID).out, channelName)
+    }
+
+    /** Stops a search that is still running: back, or a second tap. */
+    fun cancel() {
+        try {
+            YoutubeDL.getInstance().destroyProcessById(PROCESS_ID)
+        } catch (t: Throwable) {
+            // Nothing was running: that is the normal case.
+        }
+    }
+
+    /** Keeps one row per video id, earlier lists winning, the source video out. */
+    fun merge(lists: List<List<SimilarItem>>, excludeId: String): List<SimilarItem> {
+        val seen = HashSet<String>()
+        if (excludeId.isNotBlank()) seen.add(excludeId)
+        val out = ArrayList<SimilarItem>()
+        for (list in lists) {
+            for (item in list) {
+                if (!seen.add(item.id)) continue
+                out.add(item)
+            }
+        }
+        return out
+    }
+
+    private fun addSearchOptions(request: YoutubeDLRequest) {
+        request.addOption("--flat-playlist")
+        // --dump-json, not --dump-single-json: one object per line, and it is
+        // the option the engine wrapper needs to tolerate a failed entry.
+        request.addOption("--dump-json")
+        request.addOption("--skip-download")
+        request.addOption("--no-warnings")
+        request.addOption("--ignore-errors")
+        request.addOption("--socket-timeout", "15")
+    }
+
+    /**
+     * Reads the rows yt-dlp printed: one JSON object per line. A single object
+     * that carries an entries array is accepted too, so the parser does not
+     * depend on which dump mode the engine chose.
+     */
+    private fun parseEntries(raw: String, channelFallback: String): List<SimilarItem> {
+        val text = raw.trim()
+        if (text.isEmpty()) return emptyList()
+        val items = ArrayList<SimilarItem>()
+        for (line in text.lineSequence()) {
+            val trimmed = line.trim()
+            if (!trimmed.startsWith("{")) continue
+            val entry = try {
+                JSONObject(trimmed)
+            } catch (e: Exception) {
+                continue
+            }
+            val entries = entry.optJSONArray("entries")
+            if (entries != null) {
+                for (i in 0 until entries.length()) {
+                    val row = entries.optJSONObject(i) ?: continue
+                    addRow(items, row, channelFallback)
+                }
+                continue
+            }
+            addRow(items, entry, channelFallback)
+        }
+        return items
+    }
+
+    private fun addRow(items: MutableList<SimilarItem>, entry: JSONObject, channelFallback: String) {
+        val id = entry.optString("id").trim()
+        if (id.isEmpty()) return
+        val title = entry.optString("title").ifBlank { entry.optString("fulltitle") }.trim()
+        if (title.isEmpty()) return
+        val channel = entry.optString("channel").ifBlank {
+            entry.optString("uploader").ifBlank {
+                // Some search pages name the creator only here.
+                entry.optJSONArray("creators")?.optString(0).orEmpty().ifBlank { channelFallback }
+            }
+        }
+        items.add(
+            SimilarItem(
+                id = id,
+                title = title,
+                channel = channel,
+                durationSec = number(entry, "duration"),
+                viewCount = number(entry, "view_count"),
+                thumbnail = thumbnailOf(entry, id)
+            )
+        )
+    }
+
+    private fun number(entry: JSONObject, key: String): Long =
+        (entry.opt(key) as? Number)?.toLong() ?: 0L
+
+    private fun thumbnailOf(entry: JSONObject, id: String): String {
+        val thumbs = entry.optJSONArray("thumbnails")
+        if (thumbs != null) {
+            for (i in thumbs.length() - 1 downTo 0) {
+                val url = thumbs.optJSONObject(i)?.optString("url").orEmpty()
+                if (url.startsWith("http")) return url
+            }
+        }
+        val single = entry.optString("thumbnail")
+        if (single.startsWith("http")) return single
+        // YouTube's own still for the id: always there, always the same size.
+        return "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg"
+    }
+}

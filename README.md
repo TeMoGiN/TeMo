@@ -11,6 +11,7 @@ Created by TeMoGiN.
 - **Audio only** — download just the sound as MP3 or M4A.
 - **Download a clip** — pick a start and an end mark in tenths of a second and download only that part, video or audio. The real picture at each mark is fetched as you set it, and ten seconds from a mark can be watched in the built-in player before committing.
 - **Real progress** — a determinate bar and a percentage in the notification and on screen, with speed and time left, and bytes received plus speed when the source reports no total size.
+- **Similar videos** — paste a link and the app searches YouTube for the same video name and for the same actor, and lists what it finds; a tap sends one to the download screen.
 - **Download history** — every finished file in one place, with open and share.
 - **In-app player** — play finished downloads inside the app, with a seek bar, and cut a clip from the player itself.
 - **Share to app** — share any video or audio link from another app to Temo Downloader and it starts at once.

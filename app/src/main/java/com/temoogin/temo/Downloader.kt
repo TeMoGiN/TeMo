@@ -36,6 +36,16 @@ data class VideoMeta(
     val hasAudioOnly: Boolean = false
 )
 
+/** What a link is, without touching its formats: title, channel and the text that may name the cast. */
+data class VideoIdentity(
+    val title: String,
+    val uploader: String,
+    val description: String,
+    val channelId: String,
+    val videoId: String,
+    val webpageUrl: String
+)
+
 object Downloader {
 
     /** Up to this long a clip keeps an exact cut; longer ones are copied fast. */
@@ -62,6 +72,24 @@ object Downloader {
      * combined (video+audio) formats, video-only formats (auto-merged with
      * the best audio) and audio-only formats.
      */
+
+    /**
+     * Reads what the link is: title, channel and the description that may
+     * carry a credit line. No format work, so it is quick, and the similar
+     * screen can ask about a link before anything is downloaded.
+     */
+    fun identify(url: String): VideoIdentity {
+        val info = YoutubeDL.getInstance().getInfo(url)
+        return VideoIdentity(
+            title = info.title?.takeIf { it.isNotBlank() } ?: url,
+            uploader = info.uploader ?: "",
+            description = info.description ?: "",
+            channelId = info.uploaderId ?: "",
+            videoId = info.id ?: "",
+            webpageUrl = info.webpageUrl ?: url
+        )
+    }
+
     fun fetchFormats(context: Context, url: String): VideoMeta {
         val info = YoutubeDL.getInstance().getInfo(url)
         val title = info.title?.takeIf { it.isNotBlank() } ?: url

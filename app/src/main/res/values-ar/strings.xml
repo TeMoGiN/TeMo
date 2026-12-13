@@ -152,4 +152,26 @@
     <string name="clip_watch_selection">شغّل المدى المحدد</string>
     <string name="dl_size_of_total">بيحمّل… %1$s من حوالي %2$s</string>
     <string name="clip_listen_note">صوت بس، من غير صورة</string>
+
+    <!-- «فيديوهات مشابهة» -->
+    <string name="nav_similar">فيديوهات مشابهة</string>
+    <string name="similar_title">فيديوهات مشابهة</string>
+    <string name="similar_link_hint">رابط الفيديو</string>
+    <string name="similar_title_hint">اسم الفيديو</string>
+    <string name="similar_actor_hint">اسم الممثل (اختياري)</string>
+    <string name="similar_actor_note">لو سيبت اسم الممثل فاضي، القائمة التانية هتكون من نفس القناة.</string>
+    <string name="similar_search">ابحث</string>
+    <string name="similar_searching">بيدور…</string>
+    <string name="similar_group_title">بنفس الاسم</string>
+    <string name="similar_group_actor">بنفس الممثل: %1$s</string>
+    <string name="similar_group_channel">من نفس القناة</string>
+    <string name="similar_empty">مفيش فيديوهات مشابهة</string>
+    <string name="similar_error">البحث فشل: %1$s</string>
+    <string name="similar_open_browser">افتح البحث في يوتيوب</string>
+    <string name="similar_copied">الرابط اتنسخ</string>
+    <string name="similar_engine">المحرك لسه بيجهز</string>
+    <string name="similar_count">%1$d نتيجة</string>
+    <string name="similar_views">%1$s مشاهدة</string>
+    <string name="similar_no_title">مفيش اسم فيديو نبحث بيه</string>
+    <string name="similar_thumb">صورة الفيديو</string>
 </resources>

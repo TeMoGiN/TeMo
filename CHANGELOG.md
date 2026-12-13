@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.19 — 2026-12-13
+
+- New «فيديوهات مشابهة» screen in the menu: paste a link, and the app searches YouTube for the same video name and for the same actor, then shows both lists. A tapped row lands on the main screen with its qualities already fetched, ready to download. With no actor named, the second list is the source channel's own videos.
+- The actor field fills itself when the title or the description carries a credit line («بطولة …», "starring …"), and it stays editable, so the search follows whatever he types.
+- The last list is kept, so the screen opens on the previous results. Long-press a row to copy its link.
+- The search runs on the same on-device engine as everything else: no key, no account, no server. When YouTube refuses the engine, the screen offers the same search in the browser.
+
 ## 1.1.18 — 2026-12-11
 
 - The total is now only a number the server states: the size the extractor reports for the stream, or, when it reports none, the file's own Content-Length asked for with a HEAD request against the media URL before the transfer starts. For a clip that stated size is scaled by the section's share of the video's length.
