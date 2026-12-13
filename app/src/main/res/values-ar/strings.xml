@@ -159,19 +159,19 @@
     <string name="similar_link_hint">رابط الفيديو</string>
     <string name="similar_title_hint">اسم الفيديو</string>
     <string name="similar_actor_hint">اسم الممثل (اختياري)</string>
-    <string name="similar_actor_note">لو سيبت اسم الممثل فاضي، القائمة التانية هتكون من نفس القناة.</string>
+    <string name="similar_actor_note">إن تركت اسم الممثل فارغًا، كانت القائمة الثانية من القناة نفسها.</string>
     <string name="similar_search">ابحث</string>
-    <string name="similar_searching">بيدور…</string>
-    <string name="similar_group_title">بنفس الاسم</string>
-    <string name="similar_group_actor">بنفس الممثل: %1$s</string>
+    <string name="similar_searching">جارٍ البحث…</string>
+    <string name="similar_group_title">بالاسم نفسه</string>
+    <string name="similar_group_actor">بالممثل نفسه: %1$s</string>
     <string name="similar_group_channel">من نفس القناة</string>
-    <string name="similar_empty">مفيش فيديوهات مشابهة</string>
+    <string name="similar_empty">لا توجد فيديوهات مشابهة</string>
     <string name="similar_error">البحث فشل: %1$s</string>
     <string name="similar_open_browser">افتح البحث في يوتيوب</string>
-    <string name="similar_copied">الرابط اتنسخ</string>
-    <string name="similar_engine">المحرك لسه بيجهز</string>
+    <string name="similar_copied">تم نسخ الرابط</string>
+    <string name="similar_engine">المحرك ما زال يُجهَّز</string>
     <string name="similar_count">%1$d نتيجة</string>
     <string name="similar_views">%1$s مشاهدة</string>
-    <string name="similar_no_title">مفيش اسم فيديو نبحث بيه</string>
+    <string name="similar_no_title">لا يوجد اسم فيديو نبحث به</string>
     <string name="similar_thumb">صورة الفيديو</string>
 </resources>

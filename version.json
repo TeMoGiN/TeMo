@@ -1,6 +1,6 @@
 {
-  "versionCode": 21,
-  "versionName": "1.1.19",
+  "versionCode": 22,
+  "versionName": "1.1.20",
   "url": "https://github.com/TeMoGiN/TeMo/releases/latest",
-  "notes": "A new «فيديوهات مشابهة» screen in the menu: paste a link and it searches YouTube for the same video name and for the same actor, then lists both groups; tap a row and it is ready to download on the main screen. On-device, no key, no account."
+  "notes": "قسم «فيديوهات مشابهة»: تلصق رابط فيديو فيبحث التطبيق باسم الفيديو وباسم صاحبه، ويعرض المجموعتين. الضغط على نتيجة يعود إلى الشاشة الرئيسية بالرابط ممتلئًا."
 }
