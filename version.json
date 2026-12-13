@@ -1,6 +1,6 @@
 {
-  "versionCode": 22,
-  "versionName": "1.1.20",
+  "versionCode": 23,
+  "versionName": "1.1.21",
   "url": "https://github.com/TeMoGiN/TeMo/releases/latest",
   "notes": "قسم «فيديوهات مشابهة»: تلصق رابط فيديو فيبحث التطبيق باسم الفيديو وباسم صاحبه، ويعرض المجموعتين. الضغط على نتيجة يعود إلى الشاشة الرئيسية بالرابط ممتلئًا."
 }
