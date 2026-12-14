@@ -1,8 +1,8 @@
 {
-  "versionCode": 35,
-  "versionName": "1.1.32",
-  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.32/temo-1.1.32-arm64.apk",
+  "versionCode": 36,
+  "versionName": "1.1.33",
+  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.33/temo-1.1.33-arm64.apk",
   "size": 59262546,
-  "sha256": "638629644a9849ae876b9ca2298bec616fa54dbe5947a5f226496b3a5e0d15b5",
-  "notes": "إصلاح التحديث داخل التطبيق: التنزيل يتبع تحويلات جيت هاب ويقارن الملف بالحجم والبصمة المنشورة، والرسالة تقول هل المشكلة في التنزيل أو في فتح المثبّت."
+  "sha256": "3fcc79917cee7e7fd12daa5f4f448bdef2e21e733a60ab624cf7738c41ce727e",
+  "notes": "خمسة مصادر للفيديو بدل واحد: يوتيوب، ديلي موشن، أرشيف الإنترنت، بيرتيوب، أوديسي — وكل صف يقول من أتى به. ومعه إصلاح التحديث داخل التطبيق."
 }

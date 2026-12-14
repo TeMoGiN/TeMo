@@ -1,6 +1,6 @@
 {
  "engine_version": "2026.10.21",
- "generated_at": "2026-12-14T07:15:48",
+ "generated_at": "2026-12-14T07:22:45",
  "probe_query": "NASA Artemis launch",
  "extractor_count": 1754,
  "searchable_count": 10,
@@ -18,7 +18,7 @@
    "reachable": true,
    "probe_rows": 5,
    "probe_error": "",
-   "probe_seconds": 1.0
+   "probe_seconds": 0.9
   },
   {
    "id": "bilibilisearch-search",
@@ -32,7 +32,7 @@
    "reachable": false,
    "probe_rows": 0,
    "probe_error": "ERROR: NASA Artemis launch: Unable to download JSON metadata: HTTP Error 412: Precondition Failed (caused by <HTTPError 412: Precondition Failed>)",
-   "probe_seconds": 0.6
+   "probe_seconds": 0.5
   },
   {
    "id": "googlesearch-search",
@@ -46,7 +46,7 @@
    "reachable": false,
    "probe_rows": 0,
    "probe_error": "Permission error while accessing modules in \"/root/yt_dlp_plugins\"",
-   "probe_seconds": 1.8
+   "probe_seconds": 4.0
   },
   {
    "id": "nicovideosearchdate-search",
@@ -60,7 +60,7 @@
    "reachable": false,
    "probe_rows": 0,
    "probe_error": "ERROR: NASA Artemis launch: Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)",
-   "probe_seconds": 0.6
+   "probe_seconds": 0.7
   },
   {
    "id": "nicovideosearch-search",
@@ -88,7 +88,7 @@
    "reachable": false,
    "probe_rows": 0,
    "probe_error": "ERROR: query NASA Artemis launch: page 1: Failed to parse JSON (caused by JSONDecodeError(\"Expecting value in '': line 1 column 1 (char 0)\")); please report this issue on  https://github.com/yt-dlp/yt",
-   "probe_seconds": 0.7
+   "probe_seconds": 0.5
   },
   {
    "id": "prxstoriessearch-search",
@@ -102,7 +102,7 @@
    "reachable": false,
    "probe_rows": 0,
    "probe_error": "ERROR: query NASA Artemis launch: page 1: Failed to parse JSON (caused by JSONDecodeError(\"Expecting value in '': line 1 column 1 (char 0)\")); please report this issue on  https://github.com/yt-dlp/yt",
-   "probe_seconds": 0.6
+   "probe_seconds": 0.5
   },
   {
    "id": "rokfinsearch-search",
@@ -116,7 +116,7 @@
    "reachable": false,
    "probe_rows": 0,
    "probe_error": "ERROR: NASA Artemis launch: Unable to download JSON metadata: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)",
-   "probe_seconds": 0.9
+   "probe_seconds": 0.8
   },
   {
    "id": "soundcloudsearch-search",
@@ -144,7 +144,7 @@
    "reachable": false,
    "probe_rows": 0,
    "probe_error": "ERROR: NASA Artemis launch: Unable to download JSON metadata: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)",
-   "probe_seconds": 0.7
+   "probe_seconds": 0.5
   },
   {
    "id": "deezer",
@@ -183,6 +183,62 @@
    "searchable": true,
    "reachable": true,
    "probe_rows": 0,
+   "probe_error": "",
+   "probe_seconds": 0,
+   "prefix": null,
+   "ie_key": null
+  },
+  {
+   "id": "dailymotion",
+   "label": "Dailymotion",
+   "category": "VIDEO",
+   "kind": "http",
+   "playable": true,
+   "searchable": true,
+   "reachable": true,
+   "probe_rows": 5,
+   "probe_error": "",
+   "probe_seconds": 0,
+   "prefix": null,
+   "ie_key": null
+  },
+  {
+   "id": "archive",
+   "label": "Internet Archive",
+   "category": "VIDEO",
+   "kind": "http",
+   "playable": true,
+   "searchable": true,
+   "reachable": true,
+   "probe_rows": 5,
+   "probe_error": "",
+   "probe_seconds": 0,
+   "prefix": null,
+   "ie_key": null
+  },
+  {
+   "id": "peertube",
+   "label": "PeerTube",
+   "category": "VIDEO",
+   "kind": "http",
+   "playable": true,
+   "searchable": true,
+   "reachable": true,
+   "probe_rows": 5,
+   "probe_error": "",
+   "probe_seconds": 0,
+   "prefix": null,
+   "ie_key": null
+  },
+  {
+   "id": "odysee",
+   "label": "Odysee",
+   "category": "VIDEO",
+   "kind": "http",
+   "playable": true,
+   "searchable": true,
+   "reachable": true,
+   "probe_rows": 5,
    "probe_error": "",
    "probe_seconds": 0,
    "prefix": null,

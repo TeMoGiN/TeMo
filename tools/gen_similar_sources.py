@@ -57,6 +57,34 @@ HTTP_SOURCES = [
         "probe": "https://v3.sg.media-imdb.com/suggestion/x/{q}.json",
         "count_path": ("d",),
     },
+    {
+        "id": "dailymotion", "label": "Dailymotion", "category": "VIDEO", "kind": "http",
+        "playable": True,
+        "probe": "https://api.dailymotion.com/videos?search={q}&fields=id,title,url,duration,thumbnail_120_url&limit=5",
+        "count_path": ("list",),
+    },
+    {
+        "id": "archive", "label": "Internet Archive", "category": "VIDEO", "kind": "http",
+        "playable": True,
+        "probe": "https://archive.org/advancedsearch.php?q={q}+AND+mediatype:movies"
+                 "&fl%5B%5D=identifier&fl%5B%5D=title&rows=5&output=json",
+        "count_path": ("response", "docs"),
+    },
+    {
+        "id": "peertube", "label": "PeerTube", "category": "VIDEO", "kind": "http",
+        "playable": True,
+        "probe": "https://sepiasearch.org/api/v1/search/videos?search={q}&count=5",
+        "count_path": ("data",),
+    },
+    {
+        "id": "odysee", "label": "Odysee", "category": "VIDEO", "kind": "http",
+        "playable": True,
+        "probe": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
+        "count_path": ("result", "items"),
+        "post": {"jsonrpc": "2.0", "method": "claim_search",
+                 "params": {"text": "{q}", "page": 1, "page_size": 5,
+                            "claim_type": ["stream"], "stream_types": ["video"]}},
+    },
 ]
 
 
@@ -91,9 +119,13 @@ def probe_http(source):
     nothing for a rocket launch and still be a source that works."""
     url = source["probe"].format(q=urllib.parse.quote(QUERY))
     try:
-        req = urllib.request.Request(url, headers={
+        payload = None
+        if source.get("post"):
+            payload = json.dumps(source["post"]).replace("{q}", QUERY).encode()
+        req = urllib.request.Request(url, data=payload, headers={
             "User-Agent": "Mozilla/5.0 (Linux; Android 16) Temo/1.1",
             "Accept": "application/json",
+            "Content-Type": "application/json",
         })
         with urllib.request.urlopen(req, timeout=15) as resp:
             if resp.getcode() != 200:

@@ -20,7 +20,11 @@ object SimilarHttp {
     val handlers: Map<String, (String, Int) -> List<SimilarItem>> = mapOf(
         "deezer" to { query, limit -> deezer(query, limit) },
         "itunes" to { query, limit -> itunes(query, limit) },
-        "imdb" to { query, limit -> imdb(query, limit) }
+        "imdb" to { query, limit -> imdb(query, limit) },
+        "dailymotion" to { query, limit -> dailymotion(query, limit) },
+        "archive" to { query, limit -> archive(query, limit) },
+        "peertube" to { query, limit -> peertube(query, limit) },
+        "odysee" to { query, limit -> odysee(query, limit) }
     )
 
     private const val TIMEOUT_MS = 12000
@@ -46,6 +50,162 @@ object SimilarHttp {
     }
 
     private fun encode(text: String): String = URLEncoder.encode(text, "UTF-8")
+
+    private fun postJson(url: String, body: String): JSONObject? {
+        var conn: HttpURLConnection? = null
+        return try {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                requestMethod = "POST"
+                doOutput = true
+                setRequestProperty("Accept", "application/json")
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("User-Agent", "Temo/1.1 (Android)")
+            }
+            conn.outputStream.use { it.write(body.toByteArray()) }
+            if (conn.responseCode !in 200..299) return null
+            val text = conn.inputStream.bufferedReader().use { it.readText() }
+            if (text.isBlank()) null else JSONObject(text)
+        } catch (t: Throwable) {
+            null
+        } finally {
+            conn?.disconnect()
+        }
+    }
+
+    /** Dailymotion: a public search API that answers without a key. */
+    fun dailymotion(query: String, limit: Int): List<SimilarItem> {
+        val root = getJson(
+            "https://api.dailymotion.com/videos?search=" + encode(query) +
+                "&fields=id,title,url,duration,thumbnail_120_url&limit=" + limit
+        ) ?: return emptyList()
+        val list = root.optJSONArray("list") ?: return emptyList()
+        val out = ArrayList<SimilarItem>()
+        for (i in 0 until list.length()) {
+            val row = list.optJSONObject(i) ?: continue
+            val title = row.optString("title").trim()
+            if (title.isEmpty()) continue
+            out.add(
+                SimilarItem(
+                    id = "dm:" + row.optString("id"),
+                    title = title,
+                    channel = "",
+                    durationSec = row.optLong("duration"),
+                    viewCount = 0L,
+                    thumbnail = row.optString("thumbnail_120_url"),
+                    link = row.optString("url"),
+                    source = "Dailymotion"
+                )
+            )
+        }
+        return out
+    }
+
+    /** Internet Archive: its own search index, restricted to moving images. */
+    fun archive(query: String, limit: Int): List<SimilarItem> {
+        val root = getJson(
+            "https://archive.org/advancedsearch.php?q=" + encode(query) + "+AND+mediatype:movies" +
+                "&fl%5B%5D=identifier&fl%5B%5D=title&rows=" + limit + "&output=json"
+        ) ?: return emptyList()
+        val docs = root.optJSONObject("response")?.optJSONArray("docs") ?: return emptyList()
+        val out = ArrayList<SimilarItem>()
+        for (i in 0 until docs.length()) {
+            val row = docs.optJSONObject(i) ?: continue
+            val identifier = row.optString("identifier").trim()
+            if (identifier.isEmpty()) continue
+            val title = row.optString("title").trim().ifBlank { identifier }
+            out.add(
+                SimilarItem(
+                    id = "ia:" + identifier,
+                    title = title,
+                    channel = "",
+                    durationSec = 0L,
+                    viewCount = 0L,
+                    thumbnail = "https://archive.org/services/img/" + identifier,
+                    link = "https://archive.org/details/" + identifier,
+                    source = "Internet Archive"
+                )
+            )
+        }
+        return out
+    }
+
+    /** PeerTube: the global search across public instances, keyless. */
+    fun peertube(query: String, limit: Int): List<SimilarItem> {
+        val root = getJson(
+            "https://sepiasearch.org/api/v1/search/videos?search=" + encode(query) + "&count=" + limit
+        ) ?: return emptyList()
+        val data = root.optJSONArray("data") ?: return emptyList()
+        val out = ArrayList<SimilarItem>()
+        for (i in 0 until data.length()) {
+            val row = data.optJSONObject(i) ?: continue
+            val title = row.optString("name").trim()
+            val link = row.optString("url").trim()
+            if (title.isEmpty() || link.isEmpty()) continue
+            val host = link.substringAfter("://", link).substringBefore('/')
+            val thumb = row.optString("thumbnailPath").let {
+                if (it.startsWith("/")) "https://" + host + it else it
+            }
+            out.add(
+                SimilarItem(
+                    id = "pt:" + row.optString("uuid"),
+                    title = title,
+                    channel = row.optJSONObject("channel")?.optString("displayName").orEmpty(),
+                    durationSec = row.optLong("duration"),
+                    viewCount = 0L,
+                    thumbnail = thumb,
+                    link = link,
+                    source = "PeerTube"
+                )
+            )
+        }
+        return out
+    }
+
+    /** Odysee: the LBRY claim search behind the site, over its public JSON-RPC proxy. */
+    fun odysee(query: String, limit: Int): List<SimilarItem> {
+        val body = JSONObject().apply {
+            put("jsonrpc", "2.0")
+            put("method", "claim_search")
+            put(
+                "params",
+                JSONObject().apply {
+                    put("text", query)
+                    put("page", 1)
+                    put("page_size", limit)
+                    put("claim_type", org.json.JSONArray().put("stream"))
+                    put("stream_types", org.json.JSONArray().put("video"))
+                }
+            )
+        }.toString()
+        val root = postJson("https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search", body)
+            ?: return emptyList()
+        val items = root.optJSONObject("result")?.optJSONArray("items") ?: return emptyList()
+        val out = ArrayList<SimilarItem>()
+        for (i in 0 until items.length()) {
+            val row = items.optJSONObject(i) ?: continue
+            val title = row.optString("name").trim()
+            val canonical = row.optString("canonical_url").trim()
+            if (title.isEmpty() || canonical.isEmpty()) continue
+            val value = row.optJSONObject("value")
+            val thumb = value?.optJSONObject("thumbnail")?.optString("url").orEmpty()
+            val seconds = value?.optJSONObject("video")?.optLong("duration") ?: 0L
+            out.add(
+                SimilarItem(
+                    id = "lbry:" + row.optString("claim_id"),
+                    title = title,
+                    channel = "",
+                    durationSec = seconds,
+                    viewCount = 0L,
+                    thumbnail = thumb,
+                    link = "https://odysee.com/" + canonical.removePrefix("lbry://"),
+                    source = "Odysee"
+                )
+            )
+        }
+        return out
+    }
 
     /** Deezer: tracks with a 30-second preview that can be downloaded as audio. */
     fun deezer(query: String, limit: Int): List<SimilarItem> {
