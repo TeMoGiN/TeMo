@@ -1,6 +1,6 @@
 {
-  "versionCode": 26,
-  "versionName": "1.1.24",
-  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.24/temo-1.1.24-universal.apk",
-  "notes": "قسم «فيديوهات مشابهة»: بحث متعدد المصادر، وتصنيف الفيديو، وعرض المصادر التي لم تُجب."
+  "versionCode": 33,
+  "versionName": "1.1.30",
+  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.30/temo-1.1.30-arm64.apk",
+  "notes": "«فيديوهات مشابهة»: جدول مصادر مولَّد من محرك التحميل نفسه (1754 مستخرجًا، 10 منها تعلن بحثًا، ومنها ما يجيب فعلًا)، وديزر وآي تيونز وآي إم دي بي، وكل مصدر يُسأل بالتوازي بمهلة خاصة، وكل صف يقول من أتى به."
 }

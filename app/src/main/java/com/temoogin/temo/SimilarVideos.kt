@@ -12,10 +12,14 @@ data class SimilarItem(
     val channel: String,
     val durationSec: Long,
     val viewCount: Long,
-    val thumbnail: String
+    val thumbnail: String,
+    /** The link this row downloads from, when the source gave one of its own. */
+    val link: String = "",
+    /** Which source answered with this row, shown beside the creator. */
+    val source: String = ""
 ) {
     /** The link the main screen downloads from. */
-    val url: String get() = "https://www.youtube.com/watch?v=" + id
+    val url: String get() = link.ifBlank { "https://www.youtube.com/watch?v=" + id }
 }
 
 /** One titled group of rows: «بنفس الاسم», «بنفس الممثل» or «من نفس القناة». */
@@ -115,12 +119,25 @@ object SimilarVideos {
         private set
 
     /** Runs one YouTube search through yt-dlp and returns the rows it found. */
-    fun search(query: String, limit: Int = LIMIT): List<SimilarItem> {
+    fun search(query: String, limit: Int = LIMIT): List<SimilarItem> =
+        searchWith("ytsearch", query, limit)
+
+    /**
+     * Runs any search the engine advertises, by its own prefix (`ytsearch`, `scsearch`
+     * and the rest of the table's engine rows). Each call carries its own process id so
+     * two searches can run at once without cancelling each other.
+     */
+    fun searchWith(
+        prefix: String,
+        query: String,
+        limit: Int = LIMIT,
+        processId: String = PROCESS_ID
+    ): List<SimilarItem> {
         lastError = null
-        if (query.isBlank()) return emptyList()
-        val request = YoutubeDLRequest("ytsearch" + limit + ":" + query)
+        if (query.isBlank() || prefix.isBlank()) return emptyList()
+        val request = YoutubeDLRequest(prefix + limit + ":" + query)
         addSearchOptions(request)
-        val response = YoutubeDL.getInstance().execute(request, PROCESS_ID)
+        val response = YoutubeDL.getInstance().execute(request, processId)
         val rows = parseEntries(response.out, "")
         if (rows.isEmpty()) {
             val said = response.err.lineSequence()

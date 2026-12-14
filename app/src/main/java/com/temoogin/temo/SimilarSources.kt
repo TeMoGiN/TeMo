@@ -1,107 +1,122 @@
 package com.temoogin.temo
 
+import android.content.Context
+import org.json.JSONObject
+import java.util.Locale
+
 /**
- * The source registry behind «فيديوهات مشابهة».
- *
- * Every source the feature can ask is one row here, and the row says which category it
- * belongs to, what it can be queried by, and whether it has been shown to answer
- * without a key. Routing is data: a category is a list of rows, so adding a category
- * or a source is another row rather than another branch in the screen.
+ * The source table behind «فيديوهات مشابهة», read from the generated asset
+ * `similar_sources.json`. That file is produced by tools/gen_similar_sources.py out of
+ * the download engine the app ships: every extractor the engine carries, which of them
+ * advertise a search, and a live probe of each search so a row's reachability is what
+ * answered at generation time rather than a claim. Adding a source is a row there, not
+ * a branch here.
  */
-enum class SimilarCategory { VIDEO, MUSIC, FILM, ADULT }
+enum class SimilarCategory { VIDEO, MUSIC, FILM, ADULT, AUDIO }
 
 data class SimilarSource(
     val id: String,
     val label: String,
     val category: SimilarCategory,
-    val byTitle: Boolean = true,
-    val byActor: Boolean = false,
-    val byYear: Boolean = false,
-    /** True once the source has been shown to answer without a key. */
+    val kind: String,
+    val prefix: String? = null,
+    val searchable: Boolean = true,
     val reachable: Boolean = false,
-    /** What it returns: rows that can be downloaded, or only a match to search on. */
-    val playable: Boolean = true
+    val playable: Boolean = true,
+    val note: String = ""
 )
 
 object SimilarSources {
 
-    /** Domain families, as data. A link's host picks the category before any request. */
+    private var cached: List<SimilarSource>? = null
+    private var engineVersion: String = ""
+    private var extractorCount: Int = 0
+    private var adultCount: Int = 0
+
     private val MUSIC_HOSTS = listOf(
-        "soundcloud.com", "bandcamp.com", "mixcloud.com", "audiomack.com", "spotify.com"
+        "soundcloud.com", "bandcamp.com", "mixcloud.com", "audiomack.com", "spotify.com",
+        "deezer.com", "music.apple.com"
     )
     private val FILM_HOSTS = listOf("imdb.com", "letterboxd.com", "themoviedb.org")
 
-    /**
-     * The rows. YouTube's two searches and its channel page are the only video sources
-     * that answered without a key; Deezer and iTunes answer for music; IMDb identifies
-     * a film and its people but returns nothing playable.
-     */
-    val all: List<SimilarSource> = listOf(
-        SimilarSource(
-            id = "youtube-search",
-            label = "YouTube — بحث بالاسم",
-            category = SimilarCategory.VIDEO,
-            byTitle = true, byActor = true, reachable = true
-        ),
-        SimilarSource(
-            id = "youtube-channel",
-            label = "YouTube — صفحة القناة",
-            category = SimilarCategory.VIDEO,
-            byTitle = false, byActor = false, reachable = true
-        ),
-        SimilarSource(
-            id = "deezer",
-            label = "Deezer",
-            category = SimilarCategory.MUSIC,
-            byTitle = true, byActor = true, reachable = true
-        ),
-        SimilarSource(
-            id = "itunes",
-            label = "iTunes",
-            category = SimilarCategory.MUSIC,
-            byTitle = true, byActor = true, reachable = true
-        ),
-        SimilarSource(
-            id = "imdb",
-            label = "IMDb",
-            category = SimilarCategory.FILM,
-            byTitle = true, byActor = true, byYear = true,
-            reachable = true, playable = false
-        )
-    )
+    private fun load(context: Context): List<SimilarSource> {
+        cached?.let { return it }
+        val rows = ArrayList<SimilarSource>()
+        val text = runCatching {
+            context.assets.open("similar_sources.json").bufferedReader().use { it.readText() }
+        }.getOrNull()
+        if (text != null) {
+            val root = runCatching { JSONObject(text) }.getOrNull()
+            if (root != null) {
+                engineVersion = root.optString("engine_version")
+                extractorCount = root.optInt("extractor_count")
+                adultCount = root.optInt("adult_extractor_count")
+                val array = root.optJSONArray("sources")
+                if (array != null) {
+                    for (i in 0 until array.length()) {
+                        val row = array.optJSONObject(i) ?: continue
+                        val category = runCatching {
+                            SimilarCategory.valueOf(row.optString("category"))
+                        }.getOrDefault(SimilarCategory.VIDEO)
+                        val prefix = row.optString("prefix").takeIf { it.isNotBlank() && it != "null" }
+                        rows.add(
+                            SimilarSource(
+                                id = row.optString("id"),
+                                label = row.optString("label").ifBlank { row.optString("id") },
+                                category = category,
+                                kind = row.optString("kind"),
+                                prefix = prefix,
+                                searchable = row.optBoolean("searchable", true),
+                                reachable = row.optBoolean("reachable", false),
+                                playable = row.optBoolean("playable", true),
+                                note = row.optString("probe_error")
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        cached = rows
+        return rows
+    }
 
-    /** The rows a category routes to, reachable ones first. */
-    fun forCategory(category: SimilarCategory): List<SimilarSource> =
-        all.filter { it.category == category }.sortedByDescending { it.reachable }
+    /** The rows a category routes to, reachable ones first, adult always last. */
+    fun forCategory(context: Context, category: SimilarCategory): List<SimilarSource> =
+        load(context)
+            .filter { it.category == category }
+            .sortedWith(compareByDescending<SimilarSource> { it.reachable }.thenBy { it.label })
+
+    fun engineSummary(context: Context): String {
+        load(context)
+        if (extractorCount == 0) return ""
+        return "محرك " + engineVersion + " · " + extractorCount + " مصدرًا"
+    }
+
+    fun adultCount(context: Context): Int {
+        load(context)
+        return adultCount
+    }
 
     /** The category a link belongs to, from its host first and its metadata second. */
-    fun classify(
-        webpageUrl: String,
-        uploader: String,
-        title: String
-    ): SimilarCategory {
-        val host = webpageUrl.substringAfter("://", webpageUrl)
-            .substringBefore('/')
-            .lowercase()
+    fun classify(webpageUrl: String, uploader: String, title: String): SimilarCategory {
+        val host = webpageUrl.substringAfter("://", webpageUrl).substringBefore('/').lowercase()
         if (MUSIC_HOSTS.any { host.endsWith(it) }) return SimilarCategory.MUSIC
         if (FILM_HOSTS.any { host.endsWith(it) }) return SimilarCategory.FILM
-        // Nothing in the host: a topic channel or a VEVO upload is the only other
-        // signal the app has without guessing at content.
-        val text = (uploader + " " + title).lowercase()
+        val text = (uploader + " " + title).lowercase(Locale.ROOT)
         if (text.contains(" - topic") || text.contains("vevo")) return SimilarCategory.MUSIC
         return SimilarCategory.VIDEO
     }
 
-    /** The line under the lists: what was routed to, and what could not answer. */
-    fun statusLine(category: SimilarCategory): String {
-        val rows = forCategory(category)
-        val ok = rows.filter { it.reachable }.joinToString("، ") { it.label }
-        val no = rows.filterNot { it.reachable }.joinToString("، ") { it.label }
+    /** What was routed to and answered, and what could not answer, in one line. */
+    fun statusLine(context: Context, category: SimilarCategory): String {
+        val rows = forCategory(context, category)
+        val ok = rows.filter { it.reachable && it.searchable }.joinToString("، ") { it.label }
+        val no = rows.filterNot { it.reachable && it.searchable }.joinToString("، ") { it.label }
         return when {
             rows.isEmpty() -> ""
             no.isEmpty() -> ok
             ok.isEmpty() -> no
-            else -> ok + " · " + no
+            else -> ok + " · بدون إجابة: " + no
         }
     }
 }

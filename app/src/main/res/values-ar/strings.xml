@@ -176,5 +176,7 @@
     <string name="similar_thumb">صورة الفيديو</string>
     <string name="update_downloading">جارٍ تنزيل التحديث… %1$d٪</string>
     <string name="update_preparing">جارٍ فتح المثبّت…</string>
-    <string name="update_no_permission">الملف جاهز في %1$s. اسمح لتيمو بتثبيت التطبيقات ثم افتحه من هناك.</string>
+    <string name="update_no_permission">نزّلنا التحديث وحفظناه في %1$s. اضغط «اسمح لتيمو بالتثبيت» واسمح من الشاشة اللي هتفتح، وبعدها هتظهر شاشة التثبيت على طول.</string>
+    <string name="update_allow_install">اسمح لتيمو بالتثبيت</string>
+    <string name="update_no_permission_manual">افتح إعدادات الهاتف ثم التطبيقات ثم تيمو، واسمح بتثبيت التطبيقات من هناك.</string>
 </resources>

@@ -655,6 +655,21 @@ class MainActivity : AppCompatActivity() {
         0
     }
 
+    /** The one per-app setting Android needs before Temo may open the installer. */
+    private fun openInstallSettings() {
+        if (android.os.Build.VERSION.SDK_INT < 26) return
+        try {
+            startActivity(
+                Intent(
+                    android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    android.net.Uri.parse("package:" + packageName)
+                )
+            )
+        } catch (e: Exception) {
+            Toast.makeText(this, getString(R.string.update_no_permission_manual), Toast.LENGTH_LONG).show()
+        }
+    }
+
     /** Reads version.json off the project repo and offers a newer build if there is one. */
     private fun checkAppUpdate() {
         lifecycleScope.launch(Dispatchers.IO) {
@@ -746,9 +761,15 @@ class MainActivity : AppCompatActivity() {
                 }
                 progress.dismiss()
                 if (where != null) {
+                    // The file is on the phone but this phone has not let Temo open the
+                    // installer. Say what happens next, and open that one setting, so the
+                    // button is a way forward rather than a dead end.
                     AlertDialog.Builder(this@MainActivity)
                         .setMessage(getString(R.string.update_no_permission, where))
-                        .setPositiveButton(android.R.string.ok, null)
+                        .setPositiveButton(R.string.update_allow_install) { _, _ ->
+                            openInstallSettings()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
                         .show()
                 }
             } catch (e: Exception) {

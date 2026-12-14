@@ -45,6 +45,7 @@ class SimilarActivity : AppCompatActivity() {
         private const val PREFS = "temo_similar"
         private const val KEY_STATE = "state"
         private const val SEARCH_TIMEOUT_MS = 30_000L
+        private const val FANOUT_LIMIT = 15
         private const val TYPE_HEADER = 0
         private const val TYPE_ITEM = 1
 
@@ -52,6 +53,8 @@ class SimilarActivity : AppCompatActivity() {
         fun intent(context: Context, url: String): Intent =
             Intent(context, SimilarActivity::class.java).putExtra(EXTRA_URL, url)
     }
+
+    private var sourceNote: String = ""
 
     private sealed class Row {
         class Header(val text: String) : Row()
@@ -147,13 +150,24 @@ class SimilarActivity : AppCompatActivity() {
                     toast(getString(R.string.similar_no_title))
                     return@launch
                 }
-                val byName = searchGroup(base)
+                // Every reachable source for this category, asked at once, each with
+                // its own deadline: one slow site cannot hold the screen and one
+                // failing site cannot empty it.
+                val outcomes = withContext(Dispatchers.IO) {
+                    SimilarFanout.run(this@SimilarActivity, category, base, FANOUT_LIMIT)
+                }
+                val byName = mergeOutcomes(outcomes)
+                sourceNote = sourceSummary(outcomes)
                 val second = if (actor.isNotBlank()) {
                     searchGroup(SimilarVideos.cleanTitle(base + " " + actor))
                 } else {
                     channelGroup(identity)
                 }
-                val reason = if (byName.isEmpty() && second.isEmpty()) SimilarVideos.lastError else null
+                val reason = if (byName.isEmpty() && second.isEmpty()) {
+                    outcomes.firstOrNull { it.error != null }?.error ?: SimilarVideos.lastError
+                } else {
+                    null
+                }
                 if (reason != null) {
                     // Nothing came back and the engine said why: say it, instead of
                     // showing the empty state as if there were simply no matches.
@@ -172,6 +186,31 @@ class SimilarActivity : AppCompatActivity() {
             }
         }
     }
+
+    /** Rows from every source, each carrying the source that answered, nothing twice. */
+    private fun mergeOutcomes(outcomes: List<SourceOutcome>): List<SimilarItem> {
+        val seen = HashSet<String>()
+        val out = ArrayList<SimilarItem>()
+        for (outcome in outcomes) {
+            for (item in outcome.items) {
+                val key = item.url.ifBlank { item.id }
+                if (!seen.add(key)) continue
+                val named = if (item.source.isBlank()) item.copy(source = outcome.label) else item
+                out.add(
+                    if (named.source.isBlank()) named
+                    else named.copy(channel = named.source + " — " + named.channel)
+                )
+            }
+        }
+        return out
+    }
+
+    /** One line naming what answered and with how many rows, and what did not. */
+    private fun sourceSummary(outcomes: List<SourceOutcome>): String =
+        outcomes.joinToString(" · ") { outcome ->
+            if (outcome.error != null) outcome.label + " تعذّر"
+            else outcome.label + " " + outcome.items.size
+        }
 
     private suspend fun searchGroup(query: String): List<SimilarItem> =
         withContext(Dispatchers.IO) {
@@ -218,7 +257,11 @@ class SimilarActivity : AppCompatActivity() {
         tvEmpty.visibility = if (total == 0) View.VISIBLE else View.GONE
         // What was routed to, and what could not answer: a source that returns nothing
         // shows up here instead of vanishing from the screen.
-        val routed = SimilarSources.statusLine(category)
+        val routed = if (sourceNote.isBlank()) {
+            SimilarSources.statusLine(this, category)
+        } else {
+            sourceNote
+        }
         tvStatus.text = when {
             total == 0 -> routed
             routed.isBlank() -> getString(R.string.similar_count, total)
