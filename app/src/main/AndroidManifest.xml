@@ -33,6 +33,16 @@
             </intent-filter>
         </activity>
 
+        <!-- «فيديوهات مشابهة»: videos like the one in the link, by name and actor.
+             Declared with a stock framework theme, so this build changes exactly one
+             variable against 1.1.26: the declaration itself. -->
+        <activity
+            android:name=".SimilarActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Plays a finished download from the phone, audio or video. -->
         <activity
             android:name=".PlayerActivity"
