@@ -1,8 +1,8 @@
 {
-  "versionCode": 36,
-  "versionName": "1.1.33",
-  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.33/temo-1.1.33-arm64.apk",
+  "versionCode": 37,
+  "versionName": "1.1.34",
+  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.34/temo-1.1.34-arm64.apk",
   "size": 59262546,
-  "sha256": "3fcc79917cee7e7fd12daa5f4f448bdef2e21e733a60ab624cf7738c41ce727e",
-  "notes": "خمسة مصادر للفيديو بدل واحد: يوتيوب، ديلي موشن، أرشيف الإنترنت، بيرتيوب، أوديسي — وكل صف يقول من أتى به. ومعه إصلاح التحديث داخل التطبيق."
+  "sha256": "0a934e73b0e1fab9021a94955d50d5683e83dcacfc2d3326258b26d1df9812e1",
+  "notes": "تيمو بقى يقبل اللينك من قائمة المشاركة ومن «افتح بواسطة»: أول لينك في النص بيتحط في الخانة والتحميل يبدأ لوحده، من غير نسخ ولصق."
 }

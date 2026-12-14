@@ -88,6 +88,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var cardEngine: MaterialCardView
     private lateinit var tvEngineStatus: TextView
     private lateinit var etUrl: EditText
+
+    /** The last shared intent handled, so a rotation does not fetch the same link twice. */
+    private var handledIntentKey: String? = null
     private lateinit var btnPaste: Button
     private lateinit var btnFetch: Button
     private lateinit var tvVideoTitle: TextView
@@ -1515,20 +1518,44 @@ class MainActivity : AppCompatActivity() {
 
     // ---------- shared intent ----------
 
+    /**
+     * A link that arrives from the browser or another app's share sheet: the first
+     * http(s) URL in the shared text, or the data URI of an "open with" intent, goes
+     * straight into the field and the fetch starts, so the link never has to be pasted.
+     * The same intent is not handled twice, which is what a rotation would otherwise do.
+     */
     private fun handleSharedIntent(intent: Intent?) {
-        if (intent?.action == Intent.ACTION_SEND && intent.type == "text/plain") {
-            val shared = intent.getStringExtra(Intent.EXTRA_TEXT)?.trim()
-            if (!shared.isNullOrBlank()) {
-                etUrl.setText(shared)
-                fetchFormats()
-            }
-        } else if (intent?.action == Intent.ACTION_VIEW) {
-            val shared = intent.dataString?.trim()
-            if (!shared.isNullOrBlank()) {
-                etUrl.setText(shared)
-                fetchFormats()
-            }
+        if (intent == null) return
+        val raw = when {
+            intent.action == Intent.ACTION_SEND && intent.type == "text/plain" ->
+                listOfNotNull(
+                    intent.getStringExtra(Intent.EXTRA_TEXT),
+                    intent.getStringExtra(Intent.EXTRA_TITLE)
+                ).joinToString(" ")
+            intent.action == Intent.ACTION_VIEW -> intent.dataString
+            else -> null
         }
+        if (raw.isNullOrBlank()) return
+        val url = firstUrl(raw)
+        val key = (intent.action ?: "") + "|" + (url ?: raw)
+        if (key == handledIntentKey) return
+        handledIntentKey = key
+        if (url == null) {
+            // Shared text without a link: put it in the field so he can see what came
+            // through, but do not start a fetch on words.
+            etUrl.setText(raw.trim())
+            etUrl.setSelection(etUrl.text.length)
+            return
+        }
+        etUrl.setText(url)
+        etUrl.setSelection(etUrl.text.length)
+        fetchFormats()
+    }
+
+    /** The first http(s) link in a piece of shared text, or null when there is none. */
+    private fun firstUrl(text: String): String? {
+        val match = Regex("""https?://[^\s"'<>]+""").find(text) ?: return null
+        return match.value.trimEnd('.', ',', ')', ']', '}')
     }
 
     // ---------- helpers ----------
