@@ -55,9 +55,7 @@ object SimilarFanout {
         when {
             row.kind == "engine" && !row.prefix.isNullOrBlank() ->
                 SimilarVideos.searchWith(row.prefix, query, limit, "temo-similar-" + row.id)
-            row.kind == "http" && row.id == "deezer" -> SimilarHttp.deezer(query, limit)
-            row.kind == "http" && row.id == "itunes" -> SimilarHttp.itunes(query, limit)
-            row.kind == "http" && row.id == "imdb" -> SimilarHttp.imdb(query, limit)
+            row.kind == "http" -> SimilarHttp.handlers[row.id]?.invoke(query, limit) ?: emptyList()
             else -> emptyList()
         }
 }

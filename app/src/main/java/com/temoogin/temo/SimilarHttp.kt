@@ -12,6 +12,17 @@ import java.net.URLEncoder
  */
 object SimilarHttp {
 
+    /**
+     * The http sources by row id. A row in the generated table names one of these;
+     * adding a source is a row in the table plus a line here, not a change to the
+     * screen, the fan-out or anything else.
+     */
+    val handlers: Map<String, (String, Int) -> List<SimilarItem>> = mapOf(
+        "deezer" to { query, limit -> deezer(query, limit) },
+        "itunes" to { query, limit -> itunes(query, limit) },
+        "imdb" to { query, limit -> imdb(query, limit) }
+    )
+
     private const val TIMEOUT_MS = 12000
 
     private fun getJson(url: String): JSONObject? {
