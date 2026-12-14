@@ -640,7 +640,9 @@ class MainActivity : AppCompatActivity() {
         val versionCode: Int,
         val versionName: String,
         val url: String,
-        val notes: String
+        val notes: String,
+        val size: Long = 0L,
+        val sha256: String = ""
     )
 
     private fun currentVersionCode(): Int = try {
@@ -705,7 +707,9 @@ class MainActivity : AppCompatActivity() {
                 versionCode = code,
                 versionName = json.optString("versionName").ifBlank { code.toString() },
                 url = json.optString("url"),
-                notes = json.optString("notes")
+                notes = json.optString("notes"),
+                size = json.optLong("size", 0L),
+                sha256 = json.optString("sha256")
             )
         } finally {
             connection.disconnect()
@@ -747,7 +751,11 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val file = AppUpdater.download(
-                    this@MainActivity, release.url, release.versionName
+                    this@MainActivity,
+                    release.url,
+                    release.versionName,
+                    release.size,
+                    release.sha256
                 ) { percent ->
                     runOnUiThread {
                         progress.setMessage(getString(R.string.update_downloading, percent))
@@ -772,6 +780,17 @@ class MainActivity : AppCompatActivity() {
                         .setNegativeButton(android.R.string.cancel, null)
                         .show()
                 }
+            } catch (e: AppUpdater.UpdateException) {
+                progress.dismiss()
+                val text = if (e.failure == AppUpdater.Failure.DOWNLOAD) {
+                    getString(R.string.update_failed_download, e.message ?: "")
+                } else {
+                    getString(R.string.update_failed_handoff, e.message ?: "")
+                }
+                AlertDialog.Builder(this@MainActivity)
+                    .setMessage(text)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
             } catch (e: Exception) {
                 progress.dismiss()
                 AlertDialog.Builder(this@MainActivity)

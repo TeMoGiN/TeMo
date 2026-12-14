@@ -17,25 +17,37 @@ import java.net.URL
  */
 object AppUpdater {
 
-    /** Downloads [url] into the app's cache and reports whole-percent progress. */
+    /** Which half of the update failed, so the message can say something true. */
+    enum class Failure { DOWNLOAD, HANDOFF }
+
+    class UpdateException(val failure: Failure, message: String) : Exception(message)
+
+    /**
+     * Downloads [url] into the app's cache and reports whole-percent progress.
+     *
+     * GitHub release assets answer with a redirect to another host, so the redirects
+     * are followed here by hand and the total is taken from the last response: reading
+     * the length off the first one is how a complete download gets rejected as broken.
+     * When the host sends no length at all, the file is checked against the size and
+     * the sha256 published in version.json instead.
+     */
     suspend fun download(
         context: Context,
         url: String,
         versionName: String,
+        expectedSize: Long = 0L,
+        expectedSha256: String = "",
         onProgress: (Int) -> Unit
     ): File = withContext(Dispatchers.IO) {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         val target = File(dir, "temo-" + versionName + ".apk")
         val partial = File(dir, "temo-" + versionName + ".apk.part")
-        val connection = (URL(url).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 15000
-            readTimeout = 30000
-            instanceFollowRedirects = true
-            setRequestProperty("Accept", "application/octet-stream")
-        }
+        val connection = openFollowingRedirects(url)
         try {
             val code = connection.responseCode
-            if (code !in 200..299) throw IllegalStateException("HTTP " + code)
+            if (code !in 200..299) {
+                throw UpdateException(Failure.DOWNLOAD, "HTTP " + code + " from " + connection.url.host)
+            }
             val total = connection.contentLengthLong
             connection.inputStream.use { input ->
                 partial.outputStream().use { output ->
@@ -57,15 +69,71 @@ object AppUpdater {
                     }
                 }
             }
-            if (total > 0 && partial.length() != total) {
-                throw IllegalStateException("short file: " + partial.length() + " of " + total)
+            val got = partial.length()
+            val wanted = if (total > 0) total else expectedSize
+            if (wanted > 0 && got != wanted) {
+                throw UpdateException(
+                    Failure.DOWNLOAD,
+                    "incomplete: " + got + " of " + wanted + " bytes"
+                )
+            }
+            if (got <= 0L) throw UpdateException(Failure.DOWNLOAD, "empty file")
+            if (expectedSha256.isNotBlank()) {
+                val actual = sha256(partial)
+                if (!actual.equals(expectedSha256, ignoreCase = true)) {
+                    throw UpdateException(
+                        Failure.DOWNLOAD,
+                        "hash " + actual.take(12) + " is not " + expectedSha256.take(12)
+                    )
+                }
             }
             if (target.exists()) target.delete()
-            if (!partial.renameTo(target)) throw IllegalStateException("could not finish the file")
+            if (!partial.renameTo(target)) {
+                throw UpdateException(Failure.DOWNLOAD, "could not finish the file")
+            }
             target
         } finally {
             connection.disconnect()
         }
+    }
+
+    /** Follows the host's redirects by hand and returns the connection that holds the file. */
+    private fun openFollowingRedirects(url: String): HttpURLConnection {
+        var current = URL(url)
+        repeat(6) {
+            val connection = (current.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 20000
+                readTimeout = 45000
+                instanceFollowRedirects = false
+                setRequestProperty("Accept", "*/*")
+                setRequestProperty("User-Agent", "Temo/1.1 (Android)")
+            }
+            val code = connection.responseCode
+            if (code in 300..399) {
+                val location = connection.getHeaderField("Location")
+                connection.disconnect()
+                if (location.isNullOrBlank()) {
+                    throw UpdateException(Failure.DOWNLOAD, "redirect without a location")
+                }
+                current = URL(current, location)
+                return@repeat
+            }
+            return connection
+        }
+        throw UpdateException(Failure.DOWNLOAD, "too many redirects")
+    }
+
+    private fun sha256(file: File): String {
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val n = input.read(buffer)
+                if (n < 0) break
+                digest.update(buffer, 0, n)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     /** Hands the downloaded APK to the system installer, or says where it is. */
@@ -78,7 +146,7 @@ object AppUpdater {
             context.startActivity(intent)
             null
         } catch (e: Exception) {
-            apk.absolutePath
+            throw UpdateException(Failure.HANDOFF, e.message ?: e.javaClass.simpleName)
         }
     }
 

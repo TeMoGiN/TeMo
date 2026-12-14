@@ -179,4 +179,6 @@
     <string name="update_no_permission">نزّلنا التحديث وحفظناه في %1$s. اضغط «اسمح لتيمو بالتثبيت» واسمح من الشاشة اللي هتفتح، وبعدها هتظهر شاشة التثبيت على طول.</string>
     <string name="update_allow_install">اسمح لتيمو بالتثبيت</string>
     <string name="update_no_permission_manual">افتح إعدادات الهاتف ثم التطبيقات ثم تيمو، واسمح بتثبيت التطبيقات من هناك.</string>
+    <string name="update_failed_download">التنزيل ما كملش (%1$s). جرّب تاني.</string>
+    <string name="update_failed_handoff">الملف نزل كامل، لكن فتح شاشة التثبيت فشل (%1$s). الملف محفوظ في مجلد التحديثات داخل التطبيق.</string>
 </resources>
