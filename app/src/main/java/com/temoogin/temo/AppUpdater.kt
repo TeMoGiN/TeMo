@@ -1,11 +1,13 @@
 package com.temoogin.temo
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -18,9 +20,9 @@ import java.net.URL
 object AppUpdater {
 
     /** Which half of the update failed, so the message can say something true. */
-    enum class Failure { DOWNLOAD, HANDOFF }
+    enum class Failure { NETWORK, DOWNLOAD, STORAGE, HANDOFF }
 
-    class UpdateException(val failure: Failure, message: String) : Exception(message)
+    class UpdateException(val failure: Failure, message: String, cause: Throwable? = null) : Exception(message, cause)
 
     /**
      * Downloads [url] into the app's cache and reports whole-percent progress.
@@ -39,62 +41,84 @@ object AppUpdater {
         expectedSha256: String = "",
         onProgress: (Int) -> Unit
     ): File = withContext(Dispatchers.IO) {
-        val dir = File(context.cacheDir, "updates").apply { mkdirs() }
-        val target = File(dir, "temo-" + versionName + ".apk")
-        val partial = File(dir, "temo-" + versionName + ".apk.part")
-        val connection = openFollowingRedirects(url)
-        try {
-            val code = connection.responseCode
-            if (code !in 200..299) {
-                throw UpdateException(Failure.DOWNLOAD, "HTTP " + code + " from " + connection.url.host)
+        val dir = ioAt(Failure.STORAGE) {
+            File(context.cacheDir, "updates").also {
+                if (!it.isDirectory && !it.mkdirs()) throw IOException()
             }
-            val total = connection.contentLengthLong
-            connection.inputStream.use { input ->
-                partial.outputStream().use { output ->
-                    val buffer = ByteArray(64 * 1024)
-                    var read = 0L
-                    var lastPercent = -1
-                    while (true) {
-                        val n = input.read(buffer)
-                        if (n < 0) break
-                        output.write(buffer, 0, n)
-                        read += n
-                        if (total > 0) {
-                            val percent = ((read * 100) / total).toInt()
-                            if (percent != lastPercent) {
-                                lastPercent = percent
-                                onProgress(percent)
+        }
+        if (!versionName.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,59}"))) {
+            throw UpdateException(Failure.DOWNLOAD, "version")
+        }
+        val target = File(dir, "temo-" + versionName + ".apk")
+        // A verified download remains usable after the user enables install permission.
+        if (expectedSha256.isNotBlank() && ioAt(Failure.STORAGE) {
+            target.isFile && (expectedSize <= 0 || target.length() == expectedSize) &&
+                sha256(target).equals(expectedSha256, ignoreCase = true)
+        }) {
+            onProgress(100)
+            return@withContext target
+        }
+        val partial = ioAt(Failure.STORAGE) { File.createTempFile("temo-", ".apk.part", dir) }
+        var connection: HttpURLConnection? = null
+        try {
+            val response = ioAt(Failure.NETWORK) { openFollowingRedirects(url) }
+            connection = response
+            val code = ioAt(Failure.NETWORK) { response.responseCode }
+            if (code !in 200..299) {
+                throw UpdateException(Failure.NETWORK, "HTTP " + code)
+            }
+            val length = response.contentLengthLong
+            val total = if (expectedSize > 0) expectedSize else length
+            ioAt(Failure.NETWORK) {
+                response.inputStream.use { input ->
+                    ioAt(Failure.STORAGE) {
+                        partial.outputStream().use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            var read = 0L
+                            var lastPercent = -1
+                            while (true) {
+                                val n = ioAt(Failure.NETWORK) { input.read(buffer) }
+                                if (n < 0) break
+                                output.write(buffer, 0, n)
+                                read += n
+                                if (total > 0) {
+                                    // Verification and the final rename still have to pass.
+                                    val percent = ((read * 100) / total).coerceIn(0, 99).toInt()
+                                    if (percent != lastPercent) {
+                                        lastPercent = percent
+                                        onProgress(percent)
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
-            val got = partial.length()
-            val wanted = if (total > 0) total else expectedSize
-            if (wanted > 0 && got != wanted) {
-                throw UpdateException(
-                    Failure.DOWNLOAD,
-                    "incomplete: " + got + " of " + wanted + " bytes"
-                )
-            }
-            if (got <= 0L) throw UpdateException(Failure.DOWNLOAD, "empty file")
-            if (expectedSha256.isNotBlank()) {
-                val actual = sha256(partial)
-                if (!actual.equals(expectedSha256, ignoreCase = true)) {
-                    throw UpdateException(
-                        Failure.DOWNLOAD,
-                        "hash " + actual.take(12) + " is not " + expectedSha256.take(12)
-                    )
+            ioAt(Failure.STORAGE) {
+                val got = partial.length()
+                if (got <= 0 || (total > 0 && got != total)) {
+                    throw UpdateException(Failure.DOWNLOAD, "size")
                 }
+                if (expectedSha256.isNotBlank() && !sha256(partial).equals(expectedSha256, ignoreCase = true)) {
+                    throw UpdateException(Failure.DOWNLOAD, "checksum")
+                }
+                if (!partial.renameTo(target)) throw IOException()
             }
-            if (target.exists()) target.delete()
-            if (!partial.renameTo(target)) {
-                throw UpdateException(Failure.DOWNLOAD, "could not finish the file")
-            }
+            onProgress(100)
             target
         } finally {
-            connection.disconnect()
+            runCatching { connection?.disconnect() }
+            // Never confuse a partial or failed file with an installable APK.
+            runCatching { partial.delete() }
         }
+    }
+
+    private inline fun <T> ioAt(failure: Failure, block: () -> T): T = try {
+        block()
+    } catch (e: IOException) {
+        throw UpdateException(failure, e.javaClass.simpleName)
+    } catch (e: SecurityException) {
+        throw UpdateException(failure, e.javaClass.simpleName)
     }
 
     /** Follows the host's redirects by hand and returns the connection that holds the file. */
@@ -108,19 +132,22 @@ object AppUpdater {
                 setRequestProperty("Accept", "*/*")
                 setRequestProperty("User-Agent", "Temo/1.1 (Android)")
             }
-            val code = connection.responseCode
+            val code = try { connection.responseCode } catch (e: IOException) {
+                connection.disconnect()
+                throw e
+            }
             if (code in 300..399) {
                 val location = connection.getHeaderField("Location")
                 connection.disconnect()
                 if (location.isNullOrBlank()) {
-                    throw UpdateException(Failure.DOWNLOAD, "redirect without a location")
+                    throw UpdateException(Failure.NETWORK, "redirect without a location")
                 }
                 current = URL(current, location)
                 return@repeat
             }
             return connection
         }
-        throw UpdateException(Failure.DOWNLOAD, "too many redirects")
+        throw UpdateException(Failure.NETWORK, "too many redirects")
     }
 
     private fun sha256(file: File): String {
@@ -136,22 +163,23 @@ object AppUpdater {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    /** Hands the downloaded APK to the system installer, or says where it is. */
-    fun install(context: Context, apk: File): String? {
+    /** Hands a verified APK to the Android installer. Does not silently install it. */
+    fun install(context: Context, apk: File): String? = try {
         val uri = FileProvider.getUriForFile(context, context.packageName + ".provider", apk)
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        return try {
-            context.startActivity(intent)
-            null
-        } catch (e: Exception) {
-            throw UpdateException(Failure.HANDOFF, e.message ?: e.javaClass.simpleName)
-        }
+            .apply { clipData = ClipData.newRawUri("TeMo update", uri) }
+        context.startActivity(intent)
+        null
+    } catch (e: Exception) {
+        throw UpdateException(Failure.HANDOFF, e.javaClass.simpleName, e)
     }
 
     /** True when this phone lets Temo open the installer at all. */
-    fun canInstall(context: Context): Boolean =
-        android.os.Build.VERSION.SDK_INT < 26 ||
-            context.packageManager.canRequestPackageInstalls()
+    fun canInstall(context: Context): Boolean = try {
+        android.os.Build.VERSION.SDK_INT < 26 || context.packageManager.canRequestPackageInstalls()
+    } catch (e: Exception) {
+        throw UpdateException(Failure.HANDOFF, e.javaClass.simpleName, e)
+    }
 }

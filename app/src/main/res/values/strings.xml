@@ -192,6 +192,9 @@
     <string name="update_no_permission">The file is ready at %1$s. Allow Temo to install apps, then open it from there.</string>
     <string name="update_allow_install">Allow Temo to install</string>
     <string name="update_no_permission_manual">Open Settings, then Apps, then Temo, and allow installing apps from there.</string>
-    <string name="update_failed_download">The download did not finish (%1$s). Try again.</string>
+    <string name="app_update_network">Could not retrieve the update (%1$s). Check your connection and try again.</string>
+    <string name="app_update_storage">Could not save the update (%1$s). Check your available storage and try again.</string>
+    <string name="app_update_unexpected">TeMo could not complete the app update (%1$s). Try again or download it from the official release page.</string>
+    <string name="update_failed_download">TeMo could not verify the downloaded update (%1$s). Try again.</string>
     <string name="update_failed_handoff">The file downloaded completely, but opening the installer failed (%1$s). It is saved in the app updates folder.</string>
 </resources>

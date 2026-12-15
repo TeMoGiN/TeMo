@@ -785,19 +785,23 @@ class MainActivity : AppCompatActivity() {
                 }
             } catch (e: AppUpdater.UpdateException) {
                 progress.dismiss()
-                val text = if (e.failure == AppUpdater.Failure.DOWNLOAD) {
-                    getString(R.string.update_failed_download, e.message ?: "")
-                } else {
-                    getString(R.string.update_failed_handoff, e.message ?: "")
+                val text = when (e.failure) {
+                    AppUpdater.Failure.NETWORK -> getString(R.string.app_update_network, e.message.orEmpty())
+                    AppUpdater.Failure.DOWNLOAD -> getString(R.string.update_failed_download, e.message.orEmpty())
+                    AppUpdater.Failure.STORAGE -> getString(R.string.app_update_storage, e.message.orEmpty())
+                    AppUpdater.Failure.HANDOFF -> getString(R.string.update_failed_handoff, e.message.orEmpty())
                 }
                 AlertDialog.Builder(this@MainActivity)
                     .setMessage(text)
                     .setPositiveButton(android.R.string.ok, null)
                     .show()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                progress.dismiss()
+                throw e
             } catch (e: Exception) {
                 progress.dismiss()
                 AlertDialog.Builder(this@MainActivity)
-                    .setMessage(getString(R.string.update_failed, e.message ?: e.toString()))
+                    .setMessage(getString(R.string.app_update_unexpected, e.javaClass.simpleName))
                     .setPositiveButton(android.R.string.ok, null)
                     .show()
             }
