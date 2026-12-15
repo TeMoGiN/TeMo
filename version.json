@@ -1,8 +1,8 @@
 {
-  "versionCode": 43,
-  "versionName": "1.1.40",
-  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.40/temo-1.1.40-arm64.apk",
-  "size": 59356953,
-  "sha256": "d5a7046a9375b6f26523f4abc68efef91db3a2a95efaad9a8da6c5b909417748",
-  "notes": "ترتيب نتائج «فيديوهات مشابهة» بحسب الممثلة والتصنيف."
+  "versionCode": 44,
+  "versionName": "1.1.41",
+  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.41/temo-1.1.41-arm64.apk",
+  "size": 59361049,
+  "sha256": "8f02ed46887256d37c361c8b5cb422ba2434da0499e2bfe7aa28e2bedb80ebbe",
+  "notes": ""
 }
