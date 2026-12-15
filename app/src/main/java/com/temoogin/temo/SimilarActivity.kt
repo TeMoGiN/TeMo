@@ -62,6 +62,10 @@ class SimilarActivity : AppCompatActivity() {
 
     private var sourceNote: String = ""
 
+    /** What each source answered, kept for the empty state only: it explains a list
+     *  that came back empty. It is never printed under a count. */
+    private var sourceFigures: String = ""
+
     private sealed class Row {
         class Header(val text: String) : Row()
         class Item(val item: SimilarItem) : Row()
@@ -75,6 +79,7 @@ class SimilarActivity : AppCompatActivity() {
     private lateinit var btnPaste: Button
     private lateinit var btnBrowser: Button
     private lateinit var tvStatus: TextView
+    private lateinit var tvNote: TextView
     private lateinit var tvEmpty: TextView
     private lateinit var searchSpinner: ProgressBar
     private lateinit var rvSimilar: RecyclerView
@@ -99,6 +104,7 @@ class SimilarActivity : AppCompatActivity() {
         btnPaste = findViewById(R.id.btnPaste)
         btnBrowser = findViewById(R.id.btnBrowser)
         tvStatus = findViewById(R.id.tvStatus)
+        tvNote = findViewById(R.id.tvNote)
         tvEmpty = findViewById(R.id.tvEmpty)
         searchSpinner = findViewById(R.id.searchSpinner)
         rvSimilar = findViewById(R.id.rvSimilar)
@@ -144,6 +150,8 @@ class SimilarActivity : AppCompatActivity() {
         setBusy(true)
         rows.clear()
         adapter.notifyDataSetChanged()
+        sourceNote = ""
+        sourceFigures = ""
 
         searchJob = lifecycleScope.launch {
             try {
@@ -248,7 +256,7 @@ class SimilarActivity : AppCompatActivity() {
                     SimilarFanout.run(this@SimilarActivity, category, base, FANOUT_LIMIT, skip)
                 }
                 val others = mergeOutcomes(outcomes)
-                sourceNote = sourceSummary(outcomes)
+                sourceFigures = sourceSummary(outcomes)
                 if (site == null) {
                     val host = identity.webpageUrl.substringAfter("://", identity.webpageUrl)
                         .substringBefore('/')
@@ -267,7 +275,7 @@ class SimilarActivity : AppCompatActivity() {
                         SimilarFanout.run(this@SimilarActivity, category, base, FANOUT_LIMIT)
                     }
                     byName = mergeOutcomes(all)
-                    sourceNote = sourceSummary(all)
+                    sourceFigures = sourceSummary(all)
                     // The performer's list already ran above; the channel is the other
                     // thing worth showing when the type search found nothing.
                     second = channelGroup(identity)
@@ -408,21 +416,29 @@ class SimilarActivity : AppCompatActivity() {
 
         tvEmpty.setText(R.string.similar_empty)
         tvEmpty.visibility = if (total == 0) View.VISIBLE else View.GONE
-        // What was routed to, and what could not answer: a source that returns nothing
-        // shows up here instead of vanishing from the screen.
-        val routed = if (sourceNote.isBlank()) {
-            SimilarSources.statusLine(this, category)
+        // The count and nothing else. The names and figures of the sources that
+        // answered used to trail it, and on a phone line they crowded out the one
+        // number that matters. A source that could not answer is not worth a name
+        // here either: the list already shows what did answer.
+        tvStatus.text = if (total == 0) {
+            if (sourceNote.isNotBlank()) {
+                sourceNote
+            } else {
+                SimilarSources.statusLine(this, category)
+            }
         } else {
-            sourceNote
+            getString(R.string.similar_count, total)
         }
-        tvStatus.text = when {
-            total == 0 -> routed
-            routed.isBlank() -> getString(R.string.similar_count, total)
-            else -> getString(R.string.similar_count, total) + " · " + routed
-        }
+        showNote(if (total == 0) "" else sourceNote)
         // The browser button offers the YouTube search, which is no help on an
         // adult link: that branch has its own sites and no YouTube list.
         btnBrowser.visibility = if (category == SimilarCategory.ADULT) View.GONE else View.VISIBLE
+    }
+
+    /** A short line under the count: what happened, never which sources answered. */
+    private fun showNote(text: String) {
+        tvNote.text = text
+        tvNote.visibility = if (text.isBlank()) View.GONE else View.VISIBLE
     }
 
     /** An adult link, and no adult source answered: say so, offer no YouTube detour. */
@@ -432,6 +448,7 @@ class SimilarActivity : AppCompatActivity() {
         tvEmpty.setText(R.string.similar_adult_empty)
         tvEmpty.visibility = View.VISIBLE
         tvStatus.text = sourceNote
+        showNote("")
         btnBrowser.visibility = View.GONE
     }
 
@@ -441,11 +458,14 @@ class SimilarActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
         tvEmpty.setText(R.string.similar_empty)
         tvEmpty.visibility = View.VISIBLE
-        tvStatus.text = if (sourceNote.isBlank()) {
-            SimilarSources.statusLine(this, category)
-        } else {
+        tvStatus.text = if (sourceNote.isNotBlank()) {
             sourceNote
+        } else if (sourceFigures.isNotBlank()) {
+            sourceFigures
+        } else {
+            SimilarSources.statusLine(this, category)
         }
+        showNote("")
         btnBrowser.visibility = View.VISIBLE
     }
 
@@ -454,6 +474,7 @@ class SimilarActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
         tvEmpty.visibility = View.GONE
         tvStatus.text = getString(R.string.similar_error, message)
+        showNote("")
         btnBrowser.visibility = View.VISIBLE
     }
 
@@ -465,6 +486,7 @@ class SimilarActivity : AppCompatActivity() {
         if (busy) {
             tvEmpty.visibility = View.GONE
             tvStatus.text = getString(R.string.similar_searching)
+            showNote("")
         }
     }
 

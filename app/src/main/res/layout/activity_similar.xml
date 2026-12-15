@@ -156,6 +156,17 @@
                 android:textColor="@color/temo_text_secondary"
                 android:textSize="13sp" />
         </LinearLayout>
+
+        <!-- What happened, when it is worth saying: a link with no performer, a site
+             with no related list. Never the list of sources that answered. -->
+        <TextView
+            android:id="@+id/tvNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/temo_text_secondary"
+            android:textSize="12sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <FrameLayout
