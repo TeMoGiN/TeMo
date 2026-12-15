@@ -1,8 +1,8 @@
 {
-  "versionCode": 37,
-  "versionName": "1.1.34",
-  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.34/temo-1.1.34-arm64.apk",
-  "size": 59262546,
-  "sha256": "0a934e73b0e1fab9021a94955d50d5683e83dcacfc2d3326258b26d1df9812e1",
-  "notes": "تيمو بقى يقبل اللينك من قائمة المشاركة ومن «افتح بواسطة»: أول لينك في النص بيتحط في الخانة والتحميل يبدأ لوحده، من غير نسخ ولصق."
+  "versionCode": 38,
+  "versionName": "1.1.35",
+  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.35/temo-1.1.35-arm64.apk",
+  "size": 59344665,
+  "sha256": "010949e5a3153e253ac0f76ec103317dc9c5bc2f27f1ad2b011d5fc53f47be65",
+  "notes": "«فيديوهات مشابهة» بقى بيجيب القايمة اللي الموقع نفسه بيعرضها تحت الفيديو، وبعدها نفس نوع الفيديو من المواقع التانية، والبحث بالاسم والممثل بقى آخر حل لو الاتنين مرجعوش بحاجة."
 }

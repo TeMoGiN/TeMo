@@ -11,15 +11,20 @@ android {
         applicationId = "com.temoogin.temo"
         minSdk = 24
         targetSdk = 34
-        versionCode = 26
-        versionName = "1.1.24"
+        versionCode = 38
+        versionName = "1.1.35"
 
         // ytdlp-android ships native binaries for these ABIs.
         // ARM only: covers virtually all Android phones (incl. adel's).
         // x86/x86_64 dropped — they would double the APK's native payload
         // (Python + FFmpeg per ABI) and the packager OOMs on this low-RAM VM.
         ndk {
-            abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+            // Both ABIs by default. A release can narrow this with -Pabis=arm64-v8a,
+            // which is how the published APKs are built: arm64 only, so the download
+            // stays around 59 MB instead of the ~103 MB a universal APK weighs.
+            val requested = (project.findProperty("abis") as String?)
+                ?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+            abiFilters += requested ?: listOf("armeabi-v7a", "arm64-v8a")
         }
     }
 
