@@ -1,8 +1,8 @@
 {
-  "versionCode": 41,
-  "versionName": "1.1.38",
-  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.38/temo-1.1.38-arm64.apk",
+  "versionCode": 42,
+  "versionName": "1.1.39",
+  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.39/temo-1.1.39-arm64.apk",
   "size": 59352857,
-  "sha256": "bcc729ea7e0401dea653d15ccf494c56b92891ef2b19ce7ff05f2329f513aae9",
-  "notes": "«فيديوهات مشابهة» بقى بيجيب اسم صاحبة الفيديو من العنوان نفسه (الاسم - العنوان)، وبيبحث باسمها في كل مواقع الكبار اللي بترد، والاسم اللي تكتبه إنت بيكسب كل حاجة."
+  "sha256": "5c21ae030619804e55e564e258d11e3394bb774799222829fcfcc43175290fd6",
+  "notes": "تحت قائمة «فيديوهات مشابهة» بقى رقم النتايج لوحده، من غير أسماء المواقع الطويلة."
 }
