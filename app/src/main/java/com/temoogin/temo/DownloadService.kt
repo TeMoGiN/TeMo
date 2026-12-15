@@ -73,6 +73,10 @@ class DownloadService : Service() {
 
     @Volatile
     private var isDownloading = false
+
+    /** Set by a cancel tap so a copy the engine is not running also stops. */
+    @Volatile
+    private var cancelRequested = false
     private var lastPublishMs = 0L
     private var mediaDurationSec = 0L
     private var currentTitle = ""
@@ -88,6 +92,7 @@ class DownloadService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_CANCEL -> {
+                cancelRequested = true
                 YoutubeDL.getInstance().destroyProcessById(PROCESS_ID)
                 stopSelf()
                 return START_NOT_STICKY
@@ -183,24 +188,33 @@ class DownloadService : Service() {
                     formatSelector = formatSelector,
                     audioOnly = audioOnly
                 )
-                // A stream the provider handed us directly is fetched as itself;
-                // the page link would only send the engine back to the request
-                // that was reset in the first place.
+                // A stream the provider handed us directly is fetched here, not by
+                // the engine: the engine follows redirects on its own, and this
+                // narrow fallback has to keep the same address rule on every hop.
+                // It is never retried through the page link afterwards.
                 val target = downloadTarget(url, mediaUrl, direct)
-                val request = Downloader.buildRequest(
-                    target, option, audioFormat, clipStartSec, clipEndSec, staging
-                )
-                YoutubeDL.getInstance().execute(
-                    request,
-                    processId = PROCESS_ID,
-                    callback = { _, etaInSeconds, line ->
-                        val info = ProgressLine.parse(line)
-                        if (info != null) {
-                            if (info.percent >= 0 || info.elapsedSec > 0.0) enginePercentSeen = true
-                            publish(title, info, etaInSeconds)
+                if (target != url) {
+                    DirectMedia.copy(
+                        target,
+                        File(staging, DirectMedia.fileName(title)),
+                        cancelled = { cancelRequested }
+                    ) { bytes, perSecond -> publishBytes(bytes, perSecond) }
+                } else {
+                    val request = Downloader.buildRequest(
+                        target, option, audioFormat, clipStartSec, clipEndSec, staging
+                    )
+                    YoutubeDL.getInstance().execute(
+                        request,
+                        processId = PROCESS_ID,
+                        callback = { _, etaInSeconds, line ->
+                            val info = ProgressLine.parse(line)
+                            if (info != null) {
+                                if (info.percent >= 0 || info.elapsedSec > 0.0) enginePercentSeen = true
+                                publish(title, info, etaInSeconds)
+                            }
                         }
-                    }
-                )
+                    )
+                }
                 val preferredExt = if (audioOnly) audioFormat else "mp4"
                 val produced = producedFile(staging, preferredExt)
                 if (produced != null) {

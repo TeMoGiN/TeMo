@@ -144,4 +144,42 @@ class EpornerHttpsTest {
         assertEquals(page, DownloadService.downloadTarget(page, media, direct = false))
         assertEquals(page, DownloadService.downloadTarget(page, "", true))
     }
+
+    @Test fun everyRedirectHopIsCheckedAndRelativeHopsResolve() {
+        val here = "https://vid.example.eporner.com/a/1080.mp4"
+        assertEquals("https://vid.example.eporner.com/a/720.mp4",
+            DirectMedia.resolveHop(here, "/a/720.mp4"))
+        assertEquals("https://other.eporner.com/x.mp4",
+            DirectMedia.resolveHop(here, "https://other.eporner.com/x.mp4"))
+        assertNull(DirectMedia.resolveHop(here, "http://vid.example.eporner.com/a/720.mp4"))
+        assertNull(DirectMedia.resolveHop(here, "https://evil.example/a.mp4"))
+        assertNull(DirectMedia.resolveHop(here, "//evil.example/a.mp4"))
+        assertNull(DirectMedia.resolveHop(here, "https://192.168.1.5/a.mp4"))
+        assertNull(DirectMedia.resolveHop(here, null))
+        assertNull(DirectMedia.resolveHop(here, "  "))
+    }
+
+    @Test fun aRefusedAddressStopsTheCopyInsteadOfFallingBack() {
+        val out = java.io.File.createTempFile("temo-direct", ".mp4")
+        try {
+            val thrown = assertThrows(IllegalStateException::class.java) {
+                DirectMedia.copy("https://evil.example/a.mp4", out)
+            }
+            assertTrue(thrown.message!!.contains("outside the provider"))
+            assertEquals(0L, out.length())
+        } finally {
+            out.delete()
+        }
+    }
+
+    @Test fun onlyWholeFilesAreOfferedAndNamesComeFromTheTitle() {
+        assertTrue(EpornerHttps.isWholeFile("video/mp4", "https://vid.example.eporner.com/a.mp4"))
+        assertTrue(EpornerHttps.isWholeFile("", "https://vid.example.eporner.com/a.mp4"))
+        assertFalse(EpornerHttps.isWholeFile("application/vnd.apple.mpegurl", "https://vid.example.eporner.com/a.m3u8"))
+        assertFalse(EpornerHttps.isWholeFile("video/mp4", "https://vid.example.eporner.com/a.m3u8"))
+        assertFalse(EpornerHttps.isWholeFile("video/mp4", "https://vid.example.eporner.com/a.mpd"))
+        assertEquals("Alison Tyler.mp4", DirectMedia.fileName("Alison Tyler"))
+        assertEquals("a_b_c__.mp4", DirectMedia.fileName("a/b:c*?"))
+        assertEquals("video.mp4", DirectMedia.fileName("   "))
+    }
 }

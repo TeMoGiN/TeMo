@@ -78,6 +78,9 @@ internal object EpornerHttps {
                 val row = group.optJSONObject(key) ?: continue
                 val url = row.optString("src").trim()
                 if (!isProviderMedia(url)) continue
+                // Only whole files: a playlist would need a player to fetch its
+                // segments, and copying it would leave a file that is not a video.
+                if (!isWholeFile(row.optString("type"), url)) continue
                 val label = row.optString("labelShort").trim().ifBlank { key.trim() }
                 out.add(Stream(label = label, height = heightOf(key), url = url))
             }
@@ -123,6 +126,15 @@ internal object EpornerHttps {
             formats = formats,
             hasAudioOnly = false
         )
+    }
+
+    /** A single downloadable file, not a playlist the app cannot assemble. */
+    fun isWholeFile(type: String, url: String): Boolean {
+        val path = url.substringBefore('?').lowercase(Locale.ROOT)
+        if (path.endsWith(".m3u8") || path.endsWith(".mpd")) return false
+        val declared = type.trim().lowercase(Locale.ROOT)
+        if (declared.isNotBlank()) return declared == "video/mp4"
+        return path.endsWith(".mp4")
     }
 
     /**
