@@ -165,6 +165,9 @@
     <string name="similar_adult_empty">مفيش فيديوهات مشابهة من مواقع البالغين</string>
     <string name="similar_group_adult">من مواقع البالغين</string>
     <string name="similar_group_performer">نفس الممثلة: %1$s</string>
+    <string name="similar_group_original">الفيديو الأصلي</string>
+    <string name="similar_stats">المدة: %1$s  •  المشاهدات: %2$s</string>
+    <string name="similar_metadata_unknown">غير متاح</string>
     <string name="similar_group_strict">نفس الممثلة ونفس التصنيف</string>
     <string name="similar_group_strict_empty">نفس الممثلة ونفس التصنيف: لا توجد نتائج مؤكدة</string>
     <string name="similar_group_unverified">نتائج أخرى</string>

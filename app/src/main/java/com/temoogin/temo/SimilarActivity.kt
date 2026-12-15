@@ -171,6 +171,11 @@ class SimilarActivity : AppCompatActivity() {
                     toast(getString(R.string.similar_no_title))
                     return@launch
                 }
+                val original = SimilarItem(
+                    id = identity.videoId.ifBlank { "original" }, title = identity.title,
+                    channel = identity.uploader, durationSec = identity.durationSec,
+                    viewCount = identity.viewCount, thumbnail = identity.thumbnail, link = identity.webpageUrl
+                )
                 val category = SimilarSources.classify(
                     this@SimilarActivity,
                     identity.webpageUrl,
@@ -312,9 +317,8 @@ class SimilarActivity : AppCompatActivity() {
                     second = channelGroup(identity)
                 }
 
-                if (byPerformer.isEmpty() && related.isEmpty() && others.isEmpty() &&
-                    byName.isEmpty() && second.isEmpty()
-                ) {
+                if (original.title.isBlank() && byPerformer.isEmpty() && related.isEmpty() && others.isEmpty() &&
+                    byName.isEmpty() && second.isEmpty()) {
                     val reason = if (adult) {
                         null
                     } else {
@@ -330,7 +334,9 @@ class SimilarActivity : AppCompatActivity() {
                 }
 
                 val sections = ArrayList<Pair<String, List<SimilarItem>>>()
-                val seen = HashSet<String>()
+                sections.add(getString(R.string.similar_group_original) to listOf(original))
+                val seen = hashSetOf(original.url)
+                val selected = arrayListOf(original)
                 val selfIds = setOf(identity.videoId, "dm:" + identity.videoId)
                 fun addSection(label: String, items: List<SimilarItem>) {
                     val fresh = ArrayList<SimilarItem>()
@@ -338,18 +344,15 @@ class SimilarActivity : AppCompatActivity() {
                         val key = item.url.ifBlank { item.id }
                         if (key in selfIds || item.id in selfIds) continue
                         if (!seen.add(key)) continue
+                        if (selected.any { SimilarVideos.sameCrossSiteClip(it, item) }) continue
                         fresh.add(item)
+                        selected.add(item)
                     }
                     if (fresh.isNotEmpty()) sections.add(label to fresh)
                 }
                 if (adult) {
                     sections.addAll(adultSections(byPerformer + related + others, strictPerformer,
-                        matchedCategory, identity.videoId, identity.webpageUrl))
-                    if (sections.none { it.second.isNotEmpty() }) {
-                        setBusy(false)
-                        showAdultEmpty()
-                        return@launch
-                    }
+                        matchedCategory, identity.videoId, identity.webpageUrl, original))
                 } else {
                     if (performer.isNotBlank()) {
                         addSection(getString(R.string.similar_group_actor, performer), byPerformer)
@@ -424,8 +427,12 @@ class SimilarActivity : AppCompatActivity() {
         }
 
     internal fun adultSections(rows: List<SimilarItem>, performer: String, subject: SimilarVideos.CategoryMatch?,
-        selfId: String = "", selfUrl: String = ""): List<Pair<String, List<SimilarItem>>> {
-        val (strict, other) = SimilarVideos.splitPerformerRows(rows, performer, subject, selfId, selfUrl)
+        selfId: String = "", selfUrl: String = "", original: SimilarItem? = null): List<Pair<String, List<SimilarItem>>> {
+        val (matched, rest) = SimilarVideos.splitPerformerRows(rows, performer, subject, selfId, selfUrl)
+        val sourceRow = listOfNotNull(original)
+        val strict = SimilarVideos.withoutCrossSiteCopies(SimilarVideos.rankStrict(matched,
+            original?.durationSec ?: 0L), sourceRow)
+        val other = SimilarVideos.withoutCrossSiteCopies(rest, sourceRow + strict)
         return listOf(
             getString(if (strict.isEmpty()) R.string.similar_group_strict_empty
                 else R.string.similar_group_strict) to strict,
@@ -440,13 +447,11 @@ class SimilarActivity : AppCompatActivity() {
     ) {
         rows.clear()
         var total = 0
-        for ((index, section) in sections.withIndex()) {
-            val (label, items) = section
-            if (items.isEmpty() && !(category == SimilarCategory.ADULT && index == 0 &&
-                    sections.any { it.second.isNotEmpty() })) continue
+        for ((label, items) in sections) {
+            if (items.isEmpty() && label != getString(R.string.similar_group_strict_empty)) continue
             rows.add(Row.Header(label))
             items.forEach { rows.add(Row.Item(it)) }
-            total += items.size
+            if (label != getString(R.string.similar_group_original)) total += items.size
         }
         adapter.notifyDataSetChanged()
 
@@ -727,14 +732,13 @@ class SimilarActivity : AppCompatActivity() {
         }
     }
 
-    private fun viewsText(views: Long): String {
-        if (views <= 0L) return ""
-        val short = when {
-            views >= 1_000_000 -> String.format(Locale.US, "%.1fM", views / 1_000_000.0)
-            views >= 1_000 -> String.format(Locale.US, "%.0fK", views / 1_000.0)
-            else -> views.toString()
-        }
-        return getString(R.string.similar_views, short)
+    private fun statsText(item: SimilarItem): String {
+        val duration = durationText(item.durationSec)
+        val views = if (item.viewCount > 0) {
+            java.text.NumberFormat.getIntegerInstance(resources.configuration.locales[0]).format(item.viewCount)
+        } else ""
+        val unavailable = getString(R.string.similar_metadata_unknown)
+        return getString(R.string.similar_stats, duration.ifBlank { unavailable }, views.ifBlank { unavailable })
     }
 
     /** Small thumbnail loader: the app carries no image library. */
@@ -815,15 +819,13 @@ class SimilarActivity : AppCompatActivity() {
         private val thumb: ImageView = view.findViewById(R.id.ivThumb)
         private val title: TextView = view.findViewById(R.id.tvTitle)
         private val meta: TextView = view.findViewById(R.id.tvMeta)
+        private val stats: TextView = view.findViewById(R.id.tvStats)
 
         fun bind(item: SimilarItem) {
             title.text = item.title
-            meta.text = listOf(
-                item.channel,
-                durationText(item.durationSec),
-                viewsText(item.viewCount),
-                item.extra
-            ).filter { it.isNotBlank() }.joinToString(" • ")
+            meta.text = item.channel
+            meta.visibility = if (item.channel.isBlank()) View.GONE else View.VISIBLE
+            stats.text = statsText(item)
             loadThumb(thumb, item.thumbnail)
             itemView.setOnClickListener { openItem(item) }
             itemView.setOnLongClickListener {

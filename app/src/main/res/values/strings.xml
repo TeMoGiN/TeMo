@@ -165,6 +165,9 @@
     <string name="similar_adult_empty">No similar videos from adult sites</string>
     <string name="similar_group_adult">From adult sites</string>
     <string name="similar_group_performer">Same performer: %1$s</string>
+    <string name="similar_group_original">Original video</string>
+    <string name="similar_stats">Duration: %1$s  •  Views: %2$s</string>
+    <string name="similar_metadata_unknown">Unavailable</string>
     <string name="similar_group_strict">Same performer and same category</string>
     <string name="similar_group_strict_empty">Same performer and same category: no verified matches</string>
     <string name="similar_group_unverified">Other results</string>

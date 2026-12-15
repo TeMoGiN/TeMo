@@ -290,6 +290,59 @@ object SimilarVideos {
         return strict to other
     }
 
+    internal fun rankStrict(items: List<SimilarItem>, sourceSeconds: Long): List<SimilarItem> {
+        fun distance(item: SimilarItem): Long = when {
+            sourceSeconds <= 0 -> 0L
+            item.durationSec <= 0 -> Long.MAX_VALUE
+            else -> kotlin.math.abs(item.durationSec - sourceSeconds)
+        }
+        return items.sortedWith(compareBy<SimilarItem>(::distance).thenByDescending { it.viewCount.coerceAtLeast(0) })
+    }
+
+    private val COPY_WORDS = Regex("[\\p{L}\\p{N}]+")
+    private fun copyWords(title: String) = COPY_WORDS.findAll(title.lowercase(java.util.Locale.ROOT))
+        .map { it.value }.toList()
+    private fun imageIdentity(src: String): String? = try {
+        val u = java.net.URI(src)
+        val path = u.path.orEmpty()
+        val host = u.host.orEmpty().lowercase(java.util.Locale.ROOT)
+        if (u.scheme !in setOf("http", "https") || host.isBlank() || path.length < 12 ||
+            !path.any { it.isDigit() } || path.contains("default", ignoreCase = true) ||
+            path.contains("placeholder", ignoreCase = true)) null else {
+            val displayParams = setOf("size", "w", "h", "width", "height", "quality")
+            val identityParams = u.rawQuery.orEmpty().split('&').filter {
+                it.isNotBlank() && it.substringBefore('=').lowercase(java.util.Locale.ROOT) !in displayParams
+            }.sorted().joinToString("&")
+            host + path + if (identityParams.isEmpty()) "" else "?" + identityParams
+        }
+    } catch (_: Exception) { null }
+
+    /** A name, a generic thumbnail, or a similar running time alone is not a duplicate. */
+    internal fun sameCrossSiteClip(a: SimilarItem, b: SimilarItem): Boolean {
+        fun domain(row: SimilarItem) = try {
+            java.net.URI(row.url).host.orEmpty().lowercase(java.util.Locale.ROOT).removePrefix("www.")
+        } catch (_: Exception) { "" }
+        val host = domain(a)
+        if (host.isBlank() || domain(b).isBlank() || host == domain(b)) return false
+        val left = copyWords(a.title)
+        if (left.size < 5 || left != copyWords(b.title)) return false
+        if (a.durationSec <= 0 || b.durationSec <= 0 || kotlin.math.abs(a.durationSec - b.durationSec) > 1) return false
+        val image = imageIdentity(a.thumbnail) ?: return false
+        return image == imageIdentity(b.thumbnail)
+    }
+
+    internal fun withoutCrossSiteCopies(rows: List<SimilarItem>, preferred: List<SimilarItem> = emptyList()): List<SimilarItem> {
+        val seen = preferred.toMutableList()
+        val output = ArrayList<SimilarItem>()
+        for (row in rows) {
+            if (seen.none { sameCrossSiteClip(it, row) }) {
+                seen.add(row)
+                output.add(row)
+            }
+        }
+        return output
+    }
+
     /**
      * The performer an adult title names before its first dash: «Alison Tyler - It's
      * Step mother's day» gives her. Two to four words, no digits, each starting a

@@ -52,6 +52,13 @@
                 android:maxLines="2"
                 android:textColor="@color/temo_text_secondary"
                 android:textSize="12sp" />
+            <TextView
+                android:id="@+id/tvStats"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="@color/temo_text"
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
