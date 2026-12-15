@@ -257,13 +257,7 @@ class SimilarActivity : AppCompatActivity() {
                                     performer
                                 )
                             )
-                            val terms = categoryTerms
-                            val ranked = (both + alone)
-                                .distinctBy { it.url.ifBlank { it.id } }
-                                .sortedByDescending { SimilarVideos.categoryHits(it, terms) }
-                            // Same performer and same category first; the rest keep the order
-                            // the sites gave them.
-                            ranked
+                            SimilarVideos.rankPerformerRows(both, alone, categoryTerms)
                         } else {
                             withTimeout(SEARCH_TIMEOUT_MS) {
                                 SimilarVideos.searchWith(

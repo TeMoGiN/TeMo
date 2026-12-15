@@ -219,6 +219,13 @@ object SimilarVideos {
         return out.take(max)
     }
 
+    /** The ranking used by the Activity after both performer searches complete. */
+    internal fun rankPerformerRows(
+        categorySearch: List<SimilarItem>, performerSearch: List<SimilarItem>, terms: List<String>
+    ): List<SimilarItem> = (categorySearch + performerSearch)
+        .distinctBy { it.url.ifBlank { it.id } }
+        .sortedByDescending { categoryHits(it, terms) }
+
     /**
      * How many of the category terms this row carries. Primary evidence is the row's
      * explicit category field: a row that has one is judged on it alone, so a topic
