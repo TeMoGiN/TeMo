@@ -79,14 +79,6 @@ HTTP_SOURCES = [
         "count_path": ("data",),
     },
     {
-        # Eporner's own public API, no key, and its titles carry the performer.
-        "id": "eporner", "label": "Eporner", "category": "ADULT", "kind": "http",
-        "playable": True,
-        "probe": "https://www.eporner.com/api/v2/video/search/?query={q}&per_page=5"
-                 "&page=1&thumbsize=medium&order=latest&format=json",
-        "count_path": ("videos",),
-    },
-    {
         # The TXXX network's own JSON, the same call its pages make: one endpoint
         # serves every host in the family, so another host is a row, not code.
         "id": "txxx", "label": "TXXX", "category": "ADULT", "kind": "http",

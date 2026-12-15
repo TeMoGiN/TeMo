@@ -230,7 +230,8 @@ class DownloadService : Service() {
                 sendBroadcast(
                     Intent(BROADCAST_ERROR)
                         .setPackage(packageName)
-                        .putExtra(EXTRA_ERROR, e.message ?: e.toString())
+                        .putExtra(EXTRA_ERROR, if (EpornerHandling.isMetadataReset(url, e.message))
+                            getString(R.string.eporner_metadata_reset) else e.message ?: e.toString())
                 )
             } finally {
                 watching = false

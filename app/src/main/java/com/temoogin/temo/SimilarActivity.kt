@@ -156,7 +156,8 @@ class SimilarActivity : AppCompatActivity() {
 
         searchJob = lifecycleScope.launch {
             try {
-                val identity = withContext(Dispatchers.IO) { Downloader.identify(link) }
+                val identity = withContext(Dispatchers.IO) { EpornerHandling.identifyForSimilarity(link) }
+                if (identity.fallbackSiteMeta != null) sourceNote = getString(R.string.similar_eporner_public_metadata)
                 if (etTitle.text.isNullOrBlank()) etTitle.setText(identity.title)
                 if (etActor.text.isNullOrBlank()) {
                     SimilarVideos.suggestActors(identity.title, identity.description)
@@ -228,7 +229,7 @@ class SimilarActivity : AppCompatActivity() {
                             // only where it carries her name.
                             val host = identity.webpageUrl.substringAfter("://", identity.webpageUrl)
                                 .substringBefore('/').removePrefix("www.")
-                            val siteTags = SimilarHttp.categoriesOf(
+                            val siteTags = identity.fallbackSiteMeta ?: SimilarHttp.categoriesOf(
                                 identity.extractorKey, host, identity.videoId, identity.title
                             )
                             matchedCategory = SimilarVideos.resolveCategory(identity.title, siteTags)
@@ -376,7 +377,8 @@ class SimilarActivity : AppCompatActivity() {
                 throw c
             } catch (e: Exception) {
                 setBusy(false)
-                showError(e.message ?: e.toString())
+                showError(if (EpornerHandling.isMetadataReset(link, e.message))
+                    getString(R.string.eporner_metadata_reset) else e.message ?: e.toString())
             }
         }
     }
@@ -387,6 +389,7 @@ class SimilarActivity : AppCompatActivity() {
         val out = ArrayList<SimilarItem>()
         for (outcome in outcomes) {
             for (item in outcome.items) {
+                if (EpornerHandling.excludeSuggestion(item)) continue
                 val key = item.url.ifBlank { item.id }
                 if (!seen.add(key)) continue
                 val named = if (item.source.isBlank()) item.copy(source = outcome.label) else item
@@ -428,7 +431,8 @@ class SimilarActivity : AppCompatActivity() {
 
     internal fun adultSections(rows: List<SimilarItem>, performer: String, subject: SimilarVideos.CategoryMatch?,
         selfId: String = "", selfUrl: String = "", original: SimilarItem? = null): List<Pair<String, List<SimilarItem>>> {
-        val (matched, rest) = SimilarVideos.splitPerformerRows(rows, performer, subject, selfId, selfUrl)
+        val (matched, rest) = SimilarVideos.splitPerformerRows(rows.filterNot(EpornerHandling::excludeSuggestion),
+            performer, subject, selfId, selfUrl)
         val sourceRow = listOfNotNull(original)
         val strict = SimilarVideos.withoutCrossSiteCopies(matched, sourceRow)
         val other = SimilarVideos.withoutCrossSiteCopies(rest, sourceRow + strict)
@@ -446,11 +450,16 @@ class SimilarActivity : AppCompatActivity() {
     ) {
         rows.clear()
         var total = 0
+        val originalLabel = getString(R.string.similar_group_original)
+        val strictLabel = getString(R.string.similar_group_strict)
+        val emptyStrictLabel = getString(R.string.similar_group_strict_empty)
         for ((label, items) in sections) {
-            if (items.isEmpty() && label != getString(R.string.similar_group_strict_empty)) continue
-            rows.add(Row.Header(label))
-            items.forEach { rows.add(Row.Item(it)) }
-            if (label != getString(R.string.similar_group_original)) total += items.size
+            val originalSection = label == originalLabel
+            val visible = if (originalSection) items else items.filterNot(EpornerHandling::excludeSuggestion)
+            if (visible.isEmpty() && label !in setOf(strictLabel, emptyStrictLabel)) continue
+            rows.add(Row.Header(if (label == strictLabel && visible.isEmpty()) emptyStrictLabel else label))
+            visible.forEach { rows.add(Row.Item(it)) }
+            if (!originalSection) total += visible.size
         }
         adapter.notifyDataSetChanged()
 

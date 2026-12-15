@@ -162,6 +162,8 @@
     <string name="similar_actor_note">إن تركت اسم الممثل فارغًا، كانت القائمة الثانية من القناة نفسها.</string>
     <string name="similar_search">ابحث</string>
     <string name="similar_searching">جارٍ البحث…</string>
+    <string name="eporner_metadata_reset">اتصال تيمو ببيانات الفيديو على Eporner اتقطع، فصيغ التحميل ما ظهرتش. جرّب تاني بعدين أو اختار مصدر تاني.</string>
+    <string name="similar_eporner_public_metadata">البحث بيستخدم بيانات الفيديو المتاحة من Eporner. لينكات Eporner مش بتظهر في المقترحات لحد ما نتأكد من التحميل.</string>
     <string name="similar_adult_empty">مفيش فيديوهات مشابهة من مواقع البالغين</string>
     <string name="similar_group_adult">من مواقع البالغين</string>
     <string name="similar_group_performer">نفس الممثلة: %1$s</string>

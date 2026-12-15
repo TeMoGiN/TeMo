@@ -48,7 +48,8 @@ data class VideoIdentity(
     val extractorKey: String = "",
     val durationSec: Long = 0L,
     val viewCount: Long = 0L,
-    val thumbnail: String = ""
+    val thumbnail: String = "",
+    val fallbackSiteMeta: SiteMeta? = null
 )
 
 object Downloader {

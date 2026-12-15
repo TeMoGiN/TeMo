@@ -162,6 +162,8 @@
     <string name="similar_actor_note">Leave the actor empty and the second list comes from the same channel.</string>
     <string name="similar_search">Search</string>
     <string name="similar_searching">Searching…</string>
+    <string name="eporner_metadata_reset">Eporner closed the video metadata connection. TeMo could not load download formats. Try again later or choose another source.</string>
+    <string name="similar_eporner_public_metadata">Search uses Eporner’s public video details. Eporner links are hidden from suggestions until downloads can be verified.</string>
     <string name="similar_adult_empty">No similar videos from adult sites</string>
     <string name="similar_group_adult">From adult sites</string>
     <string name="similar_group_performer">Same performer: %1$s</string>

@@ -860,16 +860,16 @@ class MainActivity : AppCompatActivity() {
                 updateClipUi()
                 rebuildFormatList()
             } catch (e: YoutubeDLException) {
-                onFetchFailed(e.message)
+                onFetchFailed(url, e.message)
             } catch (e: Exception) {
-                onFetchFailed(e.message)
+                onFetchFailed(url, e.message)
             } finally {
                 btnFetch.isEnabled = true
             }
         }
     }
 
-    private fun onFetchFailed(message: String?) {
+    private fun onFetchFailed(url: String, message: String?) {
         tvVideoTitle.visibility = View.GONE
         tvVideoMeta.visibility = View.GONE
         cardPreview.visibility = View.GONE
@@ -877,7 +877,8 @@ class MainActivity : AppCompatActivity() {
         currentMeta = null
         Toast.makeText(
             this,
-            getString(R.string.err_fetch_failed, message ?: ""),
+            if (EpornerHandling.isMetadataReset(url, message)) getString(R.string.eporner_metadata_reset)
+            else getString(R.string.err_fetch_failed, message ?: ""),
             Toast.LENGTH_LONG
         ).show()
     }

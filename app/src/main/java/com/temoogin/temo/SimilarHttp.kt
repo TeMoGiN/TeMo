@@ -26,7 +26,6 @@ object SimilarHttp {
         "peertube" to { query, limit -> peertube(query, limit) },
         "odysee" to { query, limit -> odysee(query, limit) },
         "pornhub" to { query, limit -> pornhub(query, limit) },
-        "eporner" to { query, limit -> eporner(query, limit) },
         "txxx" to { query, limit -> wcg("txxx.com", "TXXX", query, limit) },
         "hclips" to { query, limit -> wcg("hclips.com", "HClips", query, limit) },
         // Its public API returns a single page of up to 20 rather than supporting a page size.
@@ -136,34 +135,21 @@ object SimilarHttp {
         return performerNames(video)
     }
 
-    /** Eporner: its public v2 search, keyless, and its titles carry the performer. */
-    fun eporner(query: String, limit: Int): List<SimilarItem> {
-        val root = getJson(
-            "https://www.eporner.com/api/v2/video/search/?query=" + encode(query) +
-                "&per_page=" + limit + "&page=1&thumbsize=medium&order=latest&format=json"
-        ) ?: return emptyList()
-        val videos = root.optJSONArray("videos") ?: return emptyList()
-        val out = ArrayList<SimilarItem>()
-        for (i in 0 until videos.length()) {
-            val row = videos.optJSONObject(i) ?: continue
-            val id = row.optString("id").trim()
-            val title = row.optString("title").trim()
-            if (id.isEmpty() || title.isEmpty()) continue
-            out.add(
-                SimilarItem(
-                    id = "ep:" + id,
-                    title = title,
-                    channel = "",
-                    durationSec = row.optLong("length_sec"),
-                    viewCount = row.optLong("views"),
-                    thumbnail = row.optJSONObject("default_thumb")?.optString("src").orEmpty(),
-                    link = row.optString("url").trim(),
-                    source = "Eporner",
-                    tags = row.optString("keywords")
-                )
-            )
-        }
-        return out
+    /** Public ID metadata only. It provides no download or playback formats. */
+    internal fun epornerPublicIdentity(id: String): VideoIdentity? = parseEpornerPublicIdentity(epornerPublicRow(id), id)
+
+    private fun epornerPublicRow(id: String): JSONObject? {
+        if (!id.matches(Regex("[A-Za-z0-9_]{1,64}"))) return null
+        return getJson("https://www.eporner.com/api/v2/video/id/?id=" + encode(id) + "&format=json")
+    }
+
+    internal fun parseEpornerPublicIdentity(row: JSONObject?, id: String): VideoIdentity? {
+        if (row == null || row.optString("id") != id) return null
+        val title = row.optString("title").trim().takeIf { it.isNotBlank() } ?: return null
+        val url = row.optString("url").takeIf { it.startsWith("https://") && EpornerHandling.videoId(it) == id } ?: return null
+        return VideoIdentity(title = title, uploader = "", description = "", channelId = "", videoId = id,
+            webpageUrl = url, extractorKey = "Eporner", durationSec = row.optLong("length_sec").coerceAtLeast(0),
+            viewCount = row.optLong("views").coerceAtLeast(0), fallbackSiteMeta = SiteMeta(tags = row.optString("keywords")))
     }
 
     /** RedTube's own keyless HTTPS search. A row does not qualify just because this API returned it. */
@@ -287,13 +273,7 @@ object SimilarHttp {
                         namesOf(video, "tags", "tag_name")
                     )
                 }
-                key.startsWith("eporner") -> {
-                    val root = getJson(
-                        "https://www.eporner.com/api/v2/video/id/?id=" + encode(videoId) +
-                            "&format=json"
-                    )
-                    SiteMeta("", root?.optString("keywords").orEmpty())
-                }
+                key.startsWith("eporner") -> SiteMeta(tags = epornerPublicRow(videoId)?.optString("keywords").orEmpty())
                 key.startsWith("txxx") || key.startsWith("hclips") -> {
                     // The network has no by-id call a page can reach, so the video is
                     // found again by its own title and matched on its id.

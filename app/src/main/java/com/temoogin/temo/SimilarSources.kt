@@ -83,7 +83,7 @@ object SimilarSources {
     /** The rows a category routes to, reachable ones first, adult always last. */
     fun forCategory(context: Context, category: SimilarCategory): List<SimilarSource> =
         load(context)
-            .filter { it.category == category }
+            .filter { it.category == category && !it.id.equals("eporner", ignoreCase = true) }
             .sortedWith(compareByDescending<SimilarSource> { it.reachable }.thenBy { it.label })
 
     fun engineSummary(context: Context): String {

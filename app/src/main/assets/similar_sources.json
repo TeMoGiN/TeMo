@@ -497,20 +497,6 @@
    "probe_seconds": 0
   },
   {
-   "id": "eporner",
-   "label": "Eporner",
-   "category": "ADULT",
-   "kind": "http",
-   "playable": true,
-   "searchable": true,
-   "reachable": true,
-   "probe_rows": 5,
-   "probe_error": "",
-   "probe_seconds": 0,
-   "prefix": null,
-   "ie_key": null
-  },
-  {
    "id": "txxx",
    "label": "TXXX",
    "category": "ADULT",
