@@ -114,7 +114,7 @@ class SimilarRoutingTest {
     fun everyAdultSourceThatAnswersASearchIsInTheAdultBranch() {
         val ids = SimilarSources.forCategory(context, SimilarCategory.ADULT)
             .filter { it.searchable }.map { it.id.lowercase() }
-        for (expected in listOf("pornhub", "eporner", "txxx", "hclips")) {
+        for (expected in listOf("pornhub", "eporner", "txxx", "hclips", "redtube")) {
             assertTrue("adult search lost " + expected, ids.any { it.contains(expected) })
         }
     }

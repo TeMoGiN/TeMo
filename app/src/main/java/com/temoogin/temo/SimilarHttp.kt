@@ -28,7 +28,9 @@ object SimilarHttp {
         "pornhub" to { query, limit -> pornhub(query, limit) },
         "eporner" to { query, limit -> eporner(query, limit) },
         "txxx" to { query, limit -> wcg("txxx.com", "TXXX", query, limit) },
-        "hclips" to { query, limit -> wcg("hclips.com", "HClips", query, limit) }
+        "hclips" to { query, limit -> wcg("hclips.com", "HClips", query, limit) },
+        // Its public API returns a single page of up to 20 rather than supporting a page size.
+        "redtube" to { query, limit -> redtube(query, limit.coerceAtLeast(20)) }
     )
 
     private const val TIMEOUT_MS = 12000
@@ -163,6 +165,40 @@ object SimilarHttp {
         }
         return out
     }
+
+    /** RedTube's own keyless HTTPS search. A row does not qualify just because this API returned it. */
+    fun redtube(query: String, limit: Int): List<SimilarItem> {
+        if (query.isBlank() || limit <= 0) return emptyList()
+        val root = getJson("https://api.redtube.com/?data=redtube.Videos.searchVideos&output=json&search=" + encode(query))
+            ?: return emptyList()
+        return parseRedtube(root, limit)
+    }
+
+    internal fun parseRedtube(root: JSONObject, limit: Int): List<SimilarItem> {
+        val results = root.optJSONArray("videos") ?: return emptyList()
+        val out = ArrayList<SimilarItem>()
+        for (i in 0 until results.length()) {
+            if (out.size >= limit) break
+            val row = results.optJSONObject(i)?.optJSONObject("video") ?: continue
+            val id = row.optString("video_id").takeIf { it.matches(Regex("[0-9]{1,18}")) } ?: continue
+            val title = row.optString("title").trim().takeIf { it.isNotBlank() } ?: continue
+            val link = row.optString("url")
+            if (link != "https://www.redtube.com/$id" && link != "https://redtube.com/$id") continue
+            val thumbnail = row.optString("default_thumb").takeIf {
+                THUMB_PATTERN.matches(it)
+            }.orEmpty()
+            out.add(SimilarItem(
+                id = "redtube:$id", title = title, channel = "",
+                durationSec = row.optString("duration").takeIf { it.matches(CLOCK_PATTERN) }?.let(::clockOf) ?: 0L,
+                viewCount = row.optLong("views").coerceAtLeast(0), thumbnail = thumbnail,
+                link = link, source = "RedTube", tags = namesOf(row, "tags", "tag_name")
+            ))
+        }
+        return out
+    }
+
+    private val CLOCK_PATTERN = Regex("\\d{1,3}(:[0-5]\\d){1,2}")
+    private val THUMB_PATTERN = Regex("""https://[A-Za-z0-9-]+\.rdtcdn\.com/[^\s<>"']+""")
 
     /**
      * The TXXX network: its own JSON endpoint, the same call its own pages make. Every

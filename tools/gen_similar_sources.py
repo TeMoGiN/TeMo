@@ -79,9 +79,6 @@ HTTP_SOURCES = [
         "count_path": ("data",),
     },
     {
-        # The one adult site that answers a search without a key. Its own webmaster
-        # JSON, not the page: the page refuses this app's address outright.
-    {
         # Eporner's own public API, no key, and its titles carry the performer.
         "id": "eporner", "label": "Eporner", "category": "ADULT", "kind": "http",
         "playable": True,
@@ -105,9 +102,16 @@ HTTP_SOURCES = [
                  "/search..1.all..&s={q}",
         "count_path": ("videos",),
     },
+    {
         "id": "pornhub", "label": "PornHub", "category": "ADULT", "kind": "http",
         "playable": True,
         "probe": "https://www.pornhub.com/webmasters/search?search={q}&thumbsize=medium",
+        "count_path": ("videos",),
+    },
+    {
+        "id": "redtube", "label": "RedTube", "category": "ADULT", "kind": "http",
+        "playable": True,
+        "probe": "https://api.redtube.com/?data=redtube.Videos.searchVideos&output=json&search={q}",
         "count_path": ("videos",),
     },
     {

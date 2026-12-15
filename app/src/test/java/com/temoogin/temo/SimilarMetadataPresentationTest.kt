@@ -45,10 +45,10 @@ class SimilarMetadataPresentationTest {
         val activity = controller.get()
         val header = activity.getString(R.string.similar_group_original)
         val original = row("original", "Casey Rivera - Basics of shoulder massage", 120, 6200)
-        val nearer = row("near", "Casey Rivera - Quick shoulder massage tutorial", 125, 2100,
+        val nearer = row("near", "Casey Rivera - Quick shoulder massage tutorial", 125, 9900,
             "https://cdn.example.invalid/frames/asset1234.jpg")
         val duplicate = nearer.copy(id = "copy", link = "https://b.example.invalid/video/copy", viewCount = 10)
-        val farther = row("far", "Casey Rivera - Longer massage treatment walkthrough", 206, 9900)
+        val farther = row("far", "Casey Rivera - Longer massage treatment walkthrough", 206, 2100)
         val unknown = row("missing", "Casey Rivera - Gentle massage sequence", 0, 0)
         val other = row("other", "Casey Rivera - Weekend highlights", 0, 0).copy(categories = "compilation")
         val sections = listOf(header to listOf(original)) + activity.adultSections(
@@ -75,6 +75,21 @@ class SimilarMetadataPresentationTest {
         list.draw(canvas)
         File("/downloads/temo-stable-original-metadata.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         controller.pause().stop().destroy()
+    }
+
+    @Test fun redtubeParserKeepsVerifiedHttpsRowsAndReportedMetadata() {
+        val data = org.json.JSONObject("""{"videos":[
+            {"video":{"video_id":123,"url":"https://www.redtube.com/123","title":"Casey Rivera - Massage demo",
+            "duration":"7:29","views":23200,"default_thumb":"https://ei.rdtcdn.com/sample1234.jpg","tags":[{"tag_name":"massage"}]}},
+            {"video":{"video_id":124,"url":"http://www.redtube.com/124","title":"Cleartext"}},
+            {"video":{"video_id":125,"url":"https://example.invalid/125","title":"Other host"}}
+        ]}""")
+        val row = SimilarHttp.parseRedtube(data, 15).single()
+        assertEquals("redtube:123", row.id)
+        assertEquals(449L, row.durationSec)
+        assertEquals(23200L, row.viewCount)
+        assertEquals("massage", row.tags)
+        assertEquals(SimilarVideos.CategoryMatch("massage"), SimilarVideos.resolveCategory(row.title, SiteMeta(tags = row.tags)))
     }
 
     private fun allTexts(view: View): Sequence<String> = sequence {

@@ -695,15 +695,14 @@
   {
    "id": "redtube",
    "label": "RedTube",
-   "ie_key": "RedTube",
    "category": "ADULT",
-   "kind": "engine",
+   "kind": "http",
    "prefix": null,
-   "searchable": false,
+   "searchable": true,
    "playable": true,
-   "reachable": false,
-   "probe_rows": 0,
-   "probe_error": "no search in the engine: only a link can be resolved",
+   "reachable": true,
+   "probe_rows": 20,
+   "probe_error": "",
    "probe_seconds": 0
   },
   {
