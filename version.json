@@ -1,8 +1,8 @@
 {
-  "versionCode": 44,
-  "versionName": "1.1.41",
-  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.41/temo-1.1.41-arm64.apk",
+  "versionCode": 45,
+  "versionName": "1.1.42",
+  "url": "https://github.com/TeMoGiN/TeMo/releases/download/v1.1.42/temo-1.1.42-arm64.apk",
   "size": 59361049,
-  "sha256": "8f02ed46887256d37c361c8b5cb422ba2434da0499e2bfe7aa28e2bedb80ebbe",
+  "sha256": "71b42bd5e22dc7cd70cb355eb559f58f441469732979ab7917b8383ee8241870",
   "notes": ""
 }
