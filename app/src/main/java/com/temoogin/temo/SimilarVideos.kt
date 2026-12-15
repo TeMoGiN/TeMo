@@ -153,6 +153,26 @@ object SimilarVideos {
         return rows
     }
 
+    /**
+     * The performer an adult title names before its first dash: «Alison Tyler - It's
+     * Step mother's day» gives her. Two to four words, no digits, each starting a
+     * capital or in Arabic script, so a studio name or a sentence does not pass.
+     */
+    fun performerFromTitle(title: String): String {
+        val parts = title.split(" - ", " – ", " — ")
+        if (parts.size < 2) return ""
+        val head = parts.first().trim()
+        if (head.length !in 3..40) return ""
+        if (head.any { it.isDigit() }) return ""
+        val words = head.split(' ').filter { it.isNotBlank() }
+        if (words.size !in 2..4) return ""
+        val looksLikeName = words.all { word ->
+            val first = word.first()
+            first.isUpperCase() || first in '؀'..'ۿ'
+        }
+        return if (looksLikeName) head else ""
+    }
+
     /** The source channel's own videos, used when no actor name was given. */
     fun channelVideos(channelId: String, channelName: String, limit: Int = 15): List<SimilarItem> {
         if (!channelId.startsWith("UC")) return emptyList()

@@ -81,6 +81,30 @@ HTTP_SOURCES = [
     {
         # The one adult site that answers a search without a key. Its own webmaster
         # JSON, not the page: the page refuses this app's address outright.
+    {
+        # Eporner's own public API, no key, and its titles carry the performer.
+        "id": "eporner", "label": "Eporner", "category": "ADULT", "kind": "http",
+        "playable": True,
+        "probe": "https://www.eporner.com/api/v2/video/search/?query={q}&per_page=5"
+                 "&page=1&thumbsize=medium&order=latest&format=json",
+        "count_path": ("videos",),
+    },
+    {
+        # The TXXX network's own JSON, the same call its pages make: one endpoint
+        # serves every host in the family, so another host is a row, not code.
+        "id": "txxx", "label": "TXXX", "category": "ADULT", "kind": "http",
+        "playable": True,
+        "probe": "https://txxx.com/api/videos2.php?params=86400/str/relevance/5"
+                 "/search..1.all..&s={q}",
+        "count_path": ("videos",),
+    },
+    {
+        "id": "hclips", "label": "HClips", "category": "ADULT", "kind": "http",
+        "playable": True,
+        "probe": "https://hclips.com/api/videos2.php?params=86400/str/relevance/5"
+                 "/search..1.all..&s={q}",
+        "count_path": ("videos",),
+    },
         "id": "pornhub", "label": "PornHub", "category": "ADULT", "kind": "http",
         "playable": True,
         "probe": "https://www.pornhub.com/webmasters/search?search={q}&thumbsize=medium",

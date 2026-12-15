@@ -173,19 +173,22 @@ class SimilarActivity : AppCompatActivity() {
                 // have nothing to do with it, and their results were the noise.
                 val adult = category == SimilarCategory.ADULT
 
-                // Who the site itself says is in this video. An adult link is asked for
-                // its performers; a general one uses the credit line the actor field
-                // already carries. The name leads the screen when there is one.
-                val performer = if (adult) {
-                    withContext(Dispatchers.IO) {
+                // Who is in this video, in the order that decides it: the name he typed
+                // wins whatever the link is, then the title's own «Name - Title» shape,
+                // then the site's own record. A general link keeps the credit line that
+                // already filled the actor field.
+                val fromTitle = if (adult) SimilarVideos.performerFromTitle(title) else ""
+                val performer = when {
+                    actor.isNotBlank() -> actor
+                    fromTitle.isNotBlank() -> fromTitle
+                    adult -> withContext(Dispatchers.IO) {
                         if (identity.extractorKey.lowercase(Locale.ROOT).startsWith("pornhub")) {
                             SimilarHttp.pornhubPerformers(identity.videoId).firstOrNull().orEmpty()
                         } else {
                             ""
                         }
                     }
-                } else {
-                    actor
+                    else -> ""
                 }
                 if (adult && performer.isBlank()) {
                     val said = getString(R.string.similar_no_performer)
@@ -210,7 +213,18 @@ class SimilarActivity : AppCompatActivity() {
                 val byPerformer = if (performer.isNotBlank()) {
                     withContext(Dispatchers.IO) {
                         if (adult) {
-                            SimilarHttp.pornhubByName(performer, FANOUT_LIMIT)
+                            // Every adult site that answers a name search, asked at once,
+                            // and each row kept only where it carries her name.
+                            mergeOutcomes(
+                                SimilarFanout.run(
+                                    this@SimilarActivity,
+                                    SimilarCategory.ADULT,
+                                    performer,
+                                    FANOUT_LIMIT,
+                                    emptySet(),
+                                    performer
+                                )
+                            )
                         } else {
                             withTimeout(SEARCH_TIMEOUT_MS) {
                                 SimilarVideos.searchWith(

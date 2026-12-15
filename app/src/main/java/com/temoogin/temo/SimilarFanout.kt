@@ -28,7 +28,8 @@ object SimilarFanout {
         category: SimilarCategory,
         query: String,
         limit: Int = 15,
-        skip: Set<String> = emptySet()
+        skip: Set<String> = emptySet(),
+        named: String = ""
     ): List<SourceOutcome> {
         if (query.isBlank()) return emptyList()
         val rows = SimilarSources.forCategory(context, category)
@@ -43,6 +44,7 @@ object SimilarFanout {
             futures.map { (row, future) ->
                 try {
                     val items = future.get(SOURCE_TIMEOUT_SEC, TimeUnit.SECONDS)
+                        .filter { named.isBlank() || carries(it, named) }
                     SourceOutcome(row.id, row.label, items, null)
                 } catch (t: Throwable) {
                     SourceOutcome(row.id, row.label, emptyList(), t.message ?: t.javaClass.simpleName)
@@ -51,6 +53,19 @@ object SimilarFanout {
         } finally {
             pool.shutdownNow()
         }
+    }
+
+    /**
+     * Whether a row actually carries the name it was searched for. A site's search is
+     * fuzzy and hands back scenes that have nothing to do with the name; those are
+     * exactly what a same-performer list must not show.
+     */
+    private fun carries(item: SimilarItem, name: String): Boolean {
+        val wanted = name.trim().lowercase()
+        if (wanted.isEmpty()) return true
+        return item.title.lowercase().contains(wanted) ||
+            item.channel.lowercase().contains(wanted) ||
+            item.extra.lowercase().contains(wanted)
     }
 
     private fun ask(row: SimilarSource, query: String, limit: Int): List<SimilarItem> =

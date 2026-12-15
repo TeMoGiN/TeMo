@@ -25,7 +25,10 @@ object SimilarHttp {
         "archive" to { query, limit -> archive(query, limit) },
         "peertube" to { query, limit -> peertube(query, limit) },
         "odysee" to { query, limit -> odysee(query, limit) },
-        "pornhub" to { query, limit -> pornhub(query, limit) }
+        "pornhub" to { query, limit -> pornhub(query, limit) },
+        "eporner" to { query, limit -> eporner(query, limit) },
+        "txxx" to { query, limit -> wcg("txxx.com", "TXXX", query, limit) },
+        "hclips" to { query, limit -> wcg("hclips.com", "HClips", query, limit) }
     )
 
     private const val TIMEOUT_MS = 12000
@@ -129,19 +132,83 @@ object SimilarHttp {
         return performerNames(video)
     }
 
-    /**
-     * Videos the site gives for a performer's name, kept only where that name is on the
-     * row: the site's search is fuzzy, so a name search returns scenes that have nothing
-     * to do with her, and those are exactly what the list must not show.
-     */
-    fun pornhubByName(name: String, limit: Int): List<SimilarItem> {
-        val wanted = name.trim().lowercase()
-        if (wanted.isEmpty()) return emptyList()
-        val rows = pornhub(name, limit * 2)
-        val named = rows.filter { row ->
-            row.channel.lowercase().contains(wanted) || row.title.lowercase().contains(wanted)
+    /** Eporner: its public v2 search, keyless, and its titles carry the performer. */
+    fun eporner(query: String, limit: Int): List<SimilarItem> {
+        val root = getJson(
+            "https://www.eporner.com/api/v2/video/search/?query=" + encode(query) +
+                "&per_page=" + limit + "&page=1&thumbsize=medium&order=latest&format=json"
+        ) ?: return emptyList()
+        val videos = root.optJSONArray("videos") ?: return emptyList()
+        val out = ArrayList<SimilarItem>()
+        for (i in 0 until videos.length()) {
+            val row = videos.optJSONObject(i) ?: continue
+            val id = row.optString("id").trim()
+            val title = row.optString("title").trim()
+            if (id.isEmpty() || title.isEmpty()) continue
+            out.add(
+                SimilarItem(
+                    id = "ep:" + id,
+                    title = title,
+                    channel = "",
+                    durationSec = row.optLong("length_sec"),
+                    viewCount = row.optLong("views"),
+                    thumbnail = row.optJSONObject("default_thumb")?.optString("src").orEmpty(),
+                    link = row.optString("url").trim(),
+                    source = "Eporner"
+                )
+            )
         }
-        return named.take(limit)
+        return out
+    }
+
+    /**
+     * The TXXX network: its own JSON endpoint, the same call its own pages make. Every
+     * host in the family answers the same shape, so another host is a row in the table
+     * and not a line here.
+     */
+    fun wcg(host: String, label: String, query: String, limit: Int): List<SimilarItem> {
+        val root = getJson(
+            "https://" + host + "/api/videos2.php?params=86400/str/relevance/" + limit +
+                "/search..1.all..&s=" + encode(query)
+        ) ?: return emptyList()
+        val videos = root.optJSONArray("videos") ?: return emptyList()
+        val out = ArrayList<SimilarItem>()
+        for (i in 0 until videos.length()) {
+            val row = videos.optJSONObject(i) ?: continue
+            val id = row.optString("video_id").trim()
+            val title = row.optString("title").trim()
+            if (id.isEmpty() || title.isEmpty()) continue
+            val dir = row.optString("dir").trim()
+            out.add(
+                SimilarItem(
+                    id = label.lowercase() + ":" + id,
+                    title = title,
+                    channel = modelsOf(row),
+                    durationSec = clockOf(row.optString("duration")),
+                    viewCount = row.optLong("video_viewed"),
+                    thumbnail = row.optString("scr"),
+                    link = "https://" + host + "/videos/" + id + "/" + dir + "/",
+                    source = label
+                )
+            )
+        }
+        return out
+    }
+
+    /** The performers a network row names, in either of the two shapes it uses. */
+    private fun modelsOf(row: JSONObject): String {
+        val models = row.opt("models") ?: return ""
+        if (models is String) return models.trim()
+        if (models !is org.json.JSONArray) return ""
+        val names = ArrayList<String>()
+        for (i in 0 until models.length()) {
+            val one = models.optJSONObject(i) ?: continue
+            val name = one.optString("name").ifBlank {
+                one.optString("model_name").ifBlank { one.optString("title") }
+            }
+            if (name.isNotBlank()) names.add(name.trim())
+        }
+        return names.joinToString(", ")
     }
 
     private fun performers(row: JSONObject): String =
