@@ -34,9 +34,14 @@ import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * «فيديوهات مشابهة»: paste a link, name the video and the actor, and get the
- * videos YouTube offers for both. A tapped row goes back to the main screen
- * with the link filled in and its qualities fetched, so downloading is one tap.
+ * «فيديوهات مشابهة»: paste a link and the screen shows what is similar to it.
+ *
+ * The first list is the related list of the video's own page on its own site, read
+ * from that site's endpoint (YouTube's watch-next data, Dailymotion's /related). The
+ * second is every other site of the same kind, asked with the title and collected
+ * into one list. When neither answers, the screen falls back to the name-and-actor
+ * search it started with. A tapped row goes back to the main screen with the link
+ * filled in and its qualities fetched, so downloading is one tap.
  */
 class SimilarActivity : AppCompatActivity() {
 
@@ -46,6 +51,7 @@ class SimilarActivity : AppCompatActivity() {
         private const val KEY_STATE = "state"
         private const val SEARCH_TIMEOUT_MS = 30_000L
         private const val FANOUT_LIMIT = 15
+        private const val RELATED_LIMIT = 20
         private const val TYPE_HEADER = 0
         private const val TYPE_ITEM = 1
 
@@ -99,8 +105,16 @@ class SimilarActivity : AppCompatActivity() {
         rvSimilar.layoutManager = LinearLayoutManager(this)
         rvSimilar.adapter = adapter
 
-        etLink.setText(intent.getStringExtra(EXTRA_URL).orEmpty())
-        restoreState()
+        val incoming = intent.getStringExtra(EXTRA_URL).orEmpty().trim()
+        etLink.setText(incoming)
+        if (incoming.isBlank()) {
+            restoreState()
+        } else {
+            // Opened with a link: show what is similar to it at once, without a tap.
+            etTitle.setText("")
+            etActor.setText("")
+            searchWhenReady()
+        }
 
         btnPaste.setOnClickListener { pasteLink() }
         btnSearch.setOnClickListener { startSearch() }
@@ -140,43 +154,110 @@ class SimilarActivity : AppCompatActivity() {
                         .firstOrNull()
                         ?.let { etActor.setText(it) }
                 }
-                val category = SimilarSources.classify(
-                    identity.webpageUrl, identity.uploader, identity.title
-                )
-                val base = SimilarVideos.cleanTitle(etTitle.text.toString())
+                val title = etTitle.text.toString()
+                val base = SimilarVideos.cleanTitle(title)
                 val actor = etActor.text.toString().trim()
                 if (base.isBlank()) {
                     setBusy(false)
                     toast(getString(R.string.similar_no_title))
                     return@launch
                 }
-                // Every reachable source for this category, asked at once, each with
-                // its own deadline: one slow site cannot hold the screen and one
-                // failing site cannot empty it.
+                val category = SimilarSources.classify(
+                    identity.webpageUrl, identity.uploader, identity.title
+                )
+
+                // 1. The video's own page, on its own site. This is the list the page
+                //    itself shows beside the video, not a search for its name.
+                val site = SimilarRelated.siteOf(identity.webpageUrl)
+                val related = if (site != null) {
+                    withContext(Dispatchers.IO) {
+                        withTimeout(SEARCH_TIMEOUT_MS) {
+                            SimilarRelated.fetch(site, identity.videoId, RELATED_LIMIT)
+                        }
+                    }
+                } else {
+                    emptyList()
+                }
+
+                // 2. Every other site of the same kind, asked at once with the title,
+                //    collected into one list. The source's own site is left out here:
+                //    its list is the one above.
+                val skip = if (site != null) setOf(site.rowId) else emptySet()
                 val outcomes = withContext(Dispatchers.IO) {
-                    SimilarFanout.run(this@SimilarActivity, category, base, FANOUT_LIMIT)
+                    SimilarFanout.run(this@SimilarActivity, category, base, FANOUT_LIMIT, skip)
                 }
-                val byName = mergeOutcomes(outcomes)
+                val others = mergeOutcomes(outcomes)
                 sourceNote = sourceSummary(outcomes)
-                val second = if (actor.isNotBlank()) {
-                    searchGroup(SimilarVideos.cleanTitle(base + " " + actor))
-                } else {
-                    channelGroup(identity)
+                if (site == null) {
+                    val host = identity.webpageUrl.substringAfter("://", identity.webpageUrl)
+                        .substringBefore('/')
+                    if (host.isNotBlank()) {
+                        val said = getString(R.string.similar_no_related_site, host)
+                        sourceNote = if (sourceNote.isBlank()) said else said + " · " + sourceNote
+                    }
                 }
-                val reason = if (byName.isEmpty() && second.isEmpty()) {
-                    outcomes.firstOrNull { it.error != null }?.error ?: SimilarVideos.lastError
-                } else {
-                    null
+
+                // 3. Nothing similar anywhere: the name and actor search, as before.
+                val fellBack = related.isEmpty() && others.isEmpty()
+                var byName: List<SimilarItem> = emptyList()
+                var second: List<SimilarItem> = emptyList()
+                if (fellBack) {
+                    val all = withContext(Dispatchers.IO) {
+                        SimilarFanout.run(this@SimilarActivity, category, base, FANOUT_LIMIT)
+                    }
+                    byName = mergeOutcomes(all)
+                    sourceNote = sourceSummary(all)
+                    second = if (actor.isNotBlank()) {
+                        searchGroup(SimilarVideos.cleanTitle(base + " " + actor))
+                    } else {
+                        channelGroup(identity)
+                    }
                 }
-                if (reason != null) {
-                    // Nothing came back and the engine said why: say it, instead of
-                    // showing the empty state as if there were simply no matches.
+
+                if (related.isEmpty() && others.isEmpty() && byName.isEmpty() && second.isEmpty()) {
+                    val reason = outcomes.firstOrNull { it.error != null }?.error
+                        ?: SimilarVideos.lastError
                     setBusy(false)
-                    showError(reason)
+                    if (reason != null) showError(reason) else showEmptyState(category)
                     return@launch
                 }
-                render(byName, second, actor, identity, category)
-                saveState(link, etTitle.text.toString(), etActor.text.toString(), byName, second)
+
+                val sections = ArrayList<Pair<String, List<SimilarItem>>>()
+                val seen = HashSet<String>()
+                val selfIds = setOf(identity.videoId, "dm:" + identity.videoId)
+                fun addSection(label: String, items: List<SimilarItem>) {
+                    val fresh = ArrayList<SimilarItem>()
+                    for (item in items) {
+                        val key = item.url.ifBlank { item.id }
+                        if (key in selfIds || item.id in selfIds) continue
+                        if (!seen.add(key)) continue
+                        fresh.add(item)
+                    }
+                    if (fresh.isNotEmpty()) sections.add(label to fresh)
+                }
+                addSection(
+                    if (site != null) {
+                        getString(R.string.similar_group_site, site.label)
+                    } else {
+                        getString(R.string.similar_group_related)
+                    },
+                    related
+                )
+                addSection(getString(R.string.similar_group_other), others)
+                if (fellBack) {
+                    addSection(getString(R.string.similar_group_title), byName)
+                    addSection(
+                        if (actor.isNotBlank()) {
+                            getString(R.string.similar_group_actor, actor)
+                        } else {
+                            getString(R.string.similar_group_channel)
+                        },
+                        second
+                    )
+                }
+
+                render(sections, category)
+                saveState(link, title, actor, sections)
                 setBusy(false)
             } catch (c: kotlinx.coroutines.CancellationException) {
                 throw c
@@ -197,20 +278,28 @@ class SimilarActivity : AppCompatActivity() {
                 if (!seen.add(key)) continue
                 val named = if (item.source.isBlank()) item.copy(source = outcome.label) else item
                 out.add(
-                    if (named.source.isBlank()) named
-                    else named.copy(channel = named.source + " — " + named.channel)
+                    when {
+                        named.source.isBlank() -> named
+                        named.channel.isBlank() -> named.copy(channel = named.source)
+                        else -> named.copy(channel = named.source + " — " + named.channel)
+                    }
                 )
             }
         }
         return out
     }
 
-    /** One line naming what answered and with how many rows, and what did not. */
+    /**
+     * One line naming what answered with rows, and what failed. A source that
+     * answered with nothing is left out: on a phone line the zeros crowd out the
+     * counts that mean something.
+     */
     private fun sourceSummary(outcomes: List<SourceOutcome>): String =
-        outcomes.joinToString(" · ") { outcome ->
-            if (outcome.error != null) outcome.label + " تعذّر"
-            else outcome.label + " " + outcome.items.size
-        }
+        outcomes.filter { it.error != null || it.items.isNotEmpty() }
+            .joinToString(" · ") { outcome ->
+                if (outcome.error != null) outcome.label + " تعذّر"
+                else outcome.label + " " + outcome.items.size
+            }
 
     private suspend fun searchGroup(query: String): List<SimilarItem> =
         withContext(Dispatchers.IO) {
@@ -224,36 +313,21 @@ class SimilarActivity : AppCompatActivity() {
             }
         }
 
-    /** Two lists, the source video out of both and nothing shown twice. */
+    /** One list of labelled sections: same site, other sites, and the fallback. */
     private fun render(
-        byName: List<SimilarItem>,
-        second: List<SimilarItem>,
-        actor: String,
-        identity: VideoIdentity,
+        sections: List<Pair<String, List<SimilarItem>>>,
         category: SimilarCategory
     ) {
-        val first = SimilarVideos.merge(listOf(byName), identity.videoId)
-        val firstIds = first.map { it.id }.toHashSet()
-        val other = SimilarVideos.merge(listOf(second), identity.videoId)
-            .filter { it.id !in firstIds }
-
         rows.clear()
-        if (first.isNotEmpty()) {
-            rows.add(Row.Header(getString(R.string.similar_group_title)))
-            first.forEach { rows.add(Row.Item(it)) }
-        }
-        if (other.isNotEmpty()) {
-            val label = if (actor.isNotBlank()) {
-                getString(R.string.similar_group_actor, actor)
-            } else {
-                getString(R.string.similar_group_channel)
-            }
+        var total = 0
+        for ((label, items) in sections) {
+            if (items.isEmpty()) continue
             rows.add(Row.Header(label))
-            other.forEach { rows.add(Row.Item(it)) }
+            items.forEach { rows.add(Row.Item(it)) }
+            total += items.size
         }
         adapter.notifyDataSetChanged()
 
-        val total = first.size + other.size
         tvEmpty.visibility = if (total == 0) View.VISIBLE else View.GONE
         // What was routed to, and what could not answer: a source that returns nothing
         // shows up here instead of vanishing from the screen.
@@ -266,6 +340,19 @@ class SimilarActivity : AppCompatActivity() {
             total == 0 -> routed
             routed.isBlank() -> getString(R.string.similar_count, total)
             else -> getString(R.string.similar_count, total) + " · " + routed
+        }
+        btnBrowser.visibility = View.VISIBLE
+    }
+
+    /** Nothing came back at all, and no source said why: the plain empty state. */
+    private fun showEmptyState(category: SimilarCategory) {
+        rows.clear()
+        adapter.notifyDataSetChanged()
+        tvEmpty.visibility = View.VISIBLE
+        tvStatus.text = if (sourceNote.isBlank()) {
+            SimilarSources.statusLine(this, category)
+        } else {
+            sourceNote
         }
         btnBrowser.visibility = View.VISIBLE
     }
@@ -299,6 +386,28 @@ class SimilarActivity : AppCompatActivity() {
         } else {
             etLink.setText(text.trim())
             etLink.setSelection(etLink.text.length)
+            etTitle.setText("")
+            etActor.setText("")
+            searchWhenReady()
+        }
+    }
+
+    /**
+     * A search needs the engine, and on a cold start it is still unpacking. Wait for
+     * it rather than dropping the link the user just pasted, then run once.
+     */
+    private fun searchWhenReady() {
+        if (app.engineReady) {
+            startSearch()
+            return
+        }
+        lifecycleScope.launch {
+            var waited = 0
+            while (!app.engineReady && app.engineError == null && waited < 30_000) {
+                kotlinx.coroutines.delay(500)
+                waited += 500
+            }
+            if (app.engineReady && !isFinishing && !isDestroyed) startSearch()
         }
     }
 
@@ -345,15 +454,22 @@ class SimilarActivity : AppCompatActivity() {
         link: String,
         title: String,
         actor: String,
-        byName: List<SimilarItem>,
-        second: List<SimilarItem>
+        sections: List<Pair<String, List<SimilarItem>>>
     ) {
+        val array = JSONArray()
+        for ((label, items) in sections) {
+            array.put(
+                JSONObject().apply {
+                    put("label", label)
+                    put("items", toJson(items))
+                }
+            )
+        }
         val state = JSONObject().apply {
             put("link", link)
             put("title", title)
             put("actor", actor)
-            put("byName", toJson(byName))
-            put("second", toJson(second))
+            put("sections", array)
         }
         getSharedPreferences(PREFS, MODE_PRIVATE)
             .edit().putString(KEY_STATE, state.toString()).apply()
@@ -366,21 +482,28 @@ class SimilarActivity : AppCompatActivity() {
             if (etLink.text.isNullOrBlank()) etLink.setText(state.optString("link"))
             etTitle.setText(state.optString("title"))
             etActor.setText(state.optString("actor"))
+            val sections = ArrayList<Pair<String, List<SimilarItem>>>()
+            val array = state.optJSONArray("sections")
+            if (array != null) {
+                for (i in 0 until array.length()) {
+                    val row = array.optJSONObject(i) ?: continue
+                    val items = fromJson(row.optJSONArray("items"))
+                    if (items.isNotEmpty()) sections.add(row.optString("label") to items)
+                }
+            } else {
+                // A list saved before sections existed: the two lists it had.
+                val byName = fromJson(state.optJSONArray("byName"))
+                val second = fromJson(state.optJSONArray("second"))
+                if (byName.isNotEmpty()) {
+                    sections.add(getString(R.string.similar_group_title) to byName)
+                }
+                if (second.isNotEmpty()) {
+                    sections.add(getString(R.string.similar_group_channel) to second)
+                }
+            }
             render(
-                fromJson(state.optJSONArray("byName")),
-                fromJson(state.optJSONArray("second")),
-                state.optString("actor"),
-                VideoIdentity(
-                    title = state.optString("title"),
-                    uploader = "",
-                    description = "",
-                    channelId = "",
-                    videoId = "",
-                    webpageUrl = state.optString("link")
-                ),
-                SimilarSources.classify(
-                    state.optString("link"), "", state.optString("title")
-                )
+                sections,
+                SimilarSources.classify(state.optString("link"), "", state.optString("title"))
             )
         } catch (e: Exception) {
             // A saved list that will not parse is not worth a crash.
@@ -398,6 +521,9 @@ class SimilarActivity : AppCompatActivity() {
                     put("duration", item.durationSec)
                     put("views", item.viewCount)
                     put("thumb", item.thumbnail)
+                    put("link", item.link)
+                    put("source", item.source)
+                    put("extra", item.extra)
                 }
             )
         }
@@ -418,7 +544,10 @@ class SimilarActivity : AppCompatActivity() {
                     channel = o.optString("channel"),
                     durationSec = o.optLong("duration"),
                     viewCount = o.optLong("views"),
-                    thumbnail = o.optString("thumb")
+                    thumbnail = o.optString("thumb"),
+                    link = o.optString("link"),
+                    source = o.optString("source"),
+                    extra = o.optString("extra")
                 )
             )
         }
@@ -530,9 +659,12 @@ class SimilarActivity : AppCompatActivity() {
 
         fun bind(item: SimilarItem) {
             title.text = item.title
-            meta.text = listOf(item.channel, durationText(item.durationSec), viewsText(item.viewCount))
-                .filter { it.isNotBlank() }
-                .joinToString(" • ")
+            meta.text = listOf(
+                item.channel,
+                durationText(item.durationSec),
+                viewsText(item.viewCount),
+                item.extra
+            ).filter { it.isNotBlank() }.joinToString(" • ")
             loadThumb(thumb, item.thumbnail)
             itemView.setOnClickListener { openItem(item) }
             itemView.setOnLongClickListener {

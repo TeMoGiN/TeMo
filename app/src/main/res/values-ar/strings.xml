@@ -162,6 +162,10 @@
     <string name="similar_actor_note">إن تركت اسم الممثل فارغًا، كانت القائمة الثانية من القناة نفسها.</string>
     <string name="similar_search">ابحث</string>
     <string name="similar_searching">جارٍ البحث…</string>
+    <string name="similar_group_site">من الموقع نفسه: %1$s</string>
+    <string name="similar_group_other">من مواقع أخرى</string>
+    <string name="similar_group_related">فيديوهات مشابهة</string>
+    <string name="similar_no_related_site">%1$s لا يعرض قائمة مشابهة</string>
     <string name="similar_group_title">بالاسم نفسه</string>
     <string name="similar_group_actor">بالممثل نفسه: %1$s</string>
     <string name="similar_group_channel">من نفس القناة</string>

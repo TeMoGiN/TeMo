@@ -162,6 +162,10 @@
     <string name="similar_actor_note">Leave the actor empty and the second list comes from the same channel.</string>
     <string name="similar_search">Search</string>
     <string name="similar_searching">Searching…</string>
+    <string name="similar_group_site">From the same site: %1$s</string>
+    <string name="similar_group_other">From other sites</string>
+    <string name="similar_group_related">Related videos</string>
+    <string name="similar_no_related_site">%1$s shows no related list</string>
     <string name="similar_group_title">Same name</string>
     <string name="similar_group_actor">Same actor: %1$s</string>
     <string name="similar_group_channel">From the same channel</string>

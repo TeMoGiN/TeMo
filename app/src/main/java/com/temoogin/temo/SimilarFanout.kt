@@ -27,11 +27,13 @@ object SimilarFanout {
         context: Context,
         category: SimilarCategory,
         query: String,
-        limit: Int = 15
+        limit: Int = 15,
+        skip: Set<String> = emptySet()
     ): List<SourceOutcome> {
         if (query.isBlank()) return emptyList()
         val rows = SimilarSources.forCategory(context, category)
             .filter { it.reachable && it.searchable }
+            .filter { it.id !in skip }
         if (rows.isEmpty()) return emptyList()
         val pool = Executors.newFixedThreadPool(minOf(POOL, rows.size))
         return try {

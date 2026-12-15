@@ -16,7 +16,9 @@ data class SimilarItem(
     /** The link this row downloads from, when the source gave one of its own. */
     val link: String = "",
     /** Which source answered with this row, shown beside the creator. */
-    val source: String = ""
+    val source: String = "",
+    /** The site's own line for the row, like "7.9 مليون · قبل 6 سنوات", when it gave one. */
+    val extra: String = ""
 ) {
     /** The link the main screen downloads from. */
     val url: String get() = link.ifBlank { "https://www.youtube.com/watch?v=" + id }
