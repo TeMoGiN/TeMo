@@ -62,4 +62,36 @@ class SimilarRoutingTest {
         assertEquals(SimilarCategory.ADULT,
             SimilarSources.classify(context, "https://example.com/v/1", "", "", "PornHubPagedVideoList"))
     }
+
+    @Test
+    fun aMarkerInsideAnInnocentLabelIsNotEnough() {
+        // The tightening in 1.1.37: a short marker must be the whole host label.
+        assertEquals(SimilarCategory.VIDEO,
+            SimilarSources.classify(context, "https://xxxl.com/v/1", "", ""))
+        assertEquals(SimilarCategory.VIDEO,
+            SimilarSources.classify(context, "https://www.sexuality.org/v/1", "", ""))
+        assertEquals(SimilarCategory.ADULT,
+            SimilarSources.classify(context, "https://xxx.com/v/1", "", ""))
+        assertEquals(SimilarCategory.ADULT,
+            SimilarSources.classify(context, "https://beeg.com/v/1", "", ""))
+        assertEquals(SimilarCategory.ADULT,
+            SimilarSources.classify(context, "https://porn300.com/v/1", "", ""))
+    }
+
+    @Test
+    fun thePerformerSectionHasItsOwnLabelInBothLanguages() {
+        val en = context.createConfigurationContext(
+            android.content.res.Configuration(context.resources.configuration).apply {
+                setLocale(java.util.Locale("en"))
+            })
+        val ar = context.createConfigurationContext(
+            android.content.res.Configuration(context.resources.configuration).apply {
+                setLocale(java.util.Locale("ar"))
+            })
+        assertTrue(en.getString(R.string.similar_group_performer).isNotBlank())
+        assertTrue(ar.getString(R.string.similar_group_performer).isNotBlank())
+        assertTrue(en.getString(R.string.similar_no_performer).isNotBlank())
+        assertTrue(ar.getString(R.string.similar_no_performer).isNotBlank())
+        assertTrue("the actor label is missing", ar.getString(R.string.similar_group_actor).isNotBlank())
+    }
 }
