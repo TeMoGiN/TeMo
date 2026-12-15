@@ -55,6 +55,8 @@ class DownloadService : Service() {
         const val EXTRA_DURATION = "duration_sec"
         const val EXTRA_FORMAT_SIZE = "format_size"
         const val EXTRA_MEDIA_URL = "media_url"
+        /** The chosen stream's own URL is the file to fetch, not a size hint. */
+        const val EXTRA_DIRECT = "direct"
         const val EXTRA_FILE = "file"
         const val EXTRA_ERROR = "error"
     }
@@ -94,9 +96,10 @@ class DownloadService : Service() {
                 val durationSec = intent.getLongExtra(EXTRA_DURATION, 0L)
                 val formatSize = intent.getLongExtra(EXTRA_FORMAT_SIZE, 0L)
                 val mediaUrl = intent.getStringExtra(EXTRA_MEDIA_URL) ?: ""
+                val direct = intent.getBooleanExtra(EXTRA_DIRECT, false)
                 startDownload(
                     url, formatSelector, audioOnly, audioFormat, clipStart, clipEnd, title,
-                    durationSec, formatSize, mediaUrl
+                    durationSec, formatSize, mediaUrl, direct
                 )
             }
         }
@@ -113,7 +116,8 @@ class DownloadService : Service() {
         title: String,
         mediaDurationSecIn: Long,
         formatSize: Long,
-        mediaUrl: String
+        mediaUrl: String,
+        direct: Boolean
     ) {
         isDownloading = true
         mediaDurationSec = mediaDurationSecIn
@@ -171,8 +175,12 @@ class DownloadService : Service() {
                     formatSelector = formatSelector,
                     audioOnly = audioOnly
                 )
+                // A stream the provider handed us directly is fetched as itself;
+                // the page link would only send the engine back to the request
+                // that was reset in the first place.
+                val target = if (direct && mediaUrl.startsWith("https://")) mediaUrl else url
                 val request = Downloader.buildRequest(
-                    url, option, audioFormat, clipStartSec, clipEndSec, staging
+                    target, option, audioFormat, clipStartSec, clipEndSec, staging
                 )
                 YoutubeDL.getInstance().execute(
                     request,

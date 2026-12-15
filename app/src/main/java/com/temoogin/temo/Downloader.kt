@@ -22,7 +22,9 @@ data class FormatOption(
     /** The size the source reported for this stream, or 0 when it said nothing. */
     val sizeBytes: Long = 0L,
     /** The resolved media URL for this stream, or "" when it has none. */
-    val mediaUrl: String = ""
+    val mediaUrl: String = "",
+    /** True when [mediaUrl] is itself the file to download, not just a size hint. */
+    val direct: Boolean = false
 )
 
 data class VideoMeta(
@@ -101,7 +103,21 @@ object Downloader {
     }
 
     fun fetchFormats(context: Context, url: String): VideoMeta {
-        val info = YoutubeDL.getInstance().getInfo(url)
+        val info = try {
+            YoutubeDL.getInstance().getInfo(url)
+        } catch (e: Exception) {
+            // One provider's own metadata request goes over plain HTTP inside the
+            // engine. When that single request is reset, the same request over
+            // HTTPS gives the same streams; anything else keeps the real error.
+            if (EpornerHandling.isMetadataReset(url, e.message)) {
+                EpornerHttps.meta(
+                    url,
+                    context.getString(R.string.fmt_best_quality),
+                    context.getString(R.string.fmt_video_audio)
+                )?.let { return it }
+            }
+            throw e
+        }
         val title = info.title?.takeIf { it.isNotBlank() } ?: url
         val uploader = info.uploader ?: ""
         val thumbnail = info.thumbnail ?: ""

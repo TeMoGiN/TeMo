@@ -1422,6 +1422,7 @@ class MainActivity : AppCompatActivity() {
             putExtra(DownloadService.EXTRA_DURATION, currentMeta?.durationSec ?: 0L)
             putExtra(DownloadService.EXTRA_FORMAT_SIZE, selectedFormat?.sizeBytes ?: 0L)
             putExtra(DownloadService.EXTRA_MEDIA_URL, selectedFormat?.mediaUrl ?: "")
+            putExtra(DownloadService.EXTRA_DIRECT, selectedFormat?.direct == true)
             putExtra(DownloadService.EXTRA_CLIP_START, clipStart ?: -1.0)
             putExtra(DownloadService.EXTRA_CLIP_END, clipEnd ?: -1.0)
             putExtra(DownloadService.EXTRA_TITLE, meta.title)
