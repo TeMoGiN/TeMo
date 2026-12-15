@@ -35,7 +35,9 @@ ADULT_MARKERS = (
     "pornhub", "xvideos", "xnxx", "redtube", "youporn", "xhamster", "spankbang",
     "eporner", "tnaflix", "beeg", "brazzers", "tube8", "porntrex", "hclips",
     "txxx", "drtuber", "sunporno", "motherless", "empflix", "sexu", "hotmovs",
-    "porn", "hentai", "erotic", "adult", "onlyfans", "manyvids", "chaturbate",
+    "onlyfans", "manyvids", "chaturbate", "noodlemagazine", "pornflip", "porntop",
+    "porntube", "pornerbros", "pornovoisines", "pornoxo", "pornotube", "pornbox",
+    "lovehomeporn", "hellporno", "nubilesporn", "zenporn", "alphaporno",
 )
 
 HTTP_SOURCES = [
@@ -191,8 +193,12 @@ def main():
         valid = getattr(cls, "_VALID_URL", "") or ""
         if isinstance(valid, (list, tuple)):
             valid = " ".join(str(v) for v in valid)
-        blob = (ie_key + " " + valid).lower()
-        if any(marker in blob for marker in ADULT_MARKERS):
+        # The site's own name only. Matching the URL as well put innocent sites in the
+        # adult branch - any extractor whose test link happened to contain a marker -
+        # and the generic markers matched names like AdultSwim. A row is adult when the
+        # engine's name for it says so.
+        name = ie_key.lower()
+        if any(marker in name for marker in ADULT_MARKERS):
             adult.append({
                 "id": ie_key.lower(),
                 "label": getattr(cls, "IE_NAME", ie_key),
