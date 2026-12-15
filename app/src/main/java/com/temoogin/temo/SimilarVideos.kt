@@ -171,8 +171,9 @@ object SimilarVideos {
     private class Subject(val label: String, val titleRx: Regex, val tags: Set<String>)
 
     private val SUBJECTS = listOf(
-        Subject("milf", Regex("\\b(step)?(mother|mom|mommy|mama|stepmom)'?s?\\b", RegexOption.IGNORE_CASE),
-            setOf("milf", "mom", "mother", "stepmom", "step mom", "step mother")),
+        Subject("step mother", Regex("\\bstep[ -]?(mother|mom|mommy|mama)\\b", RegexOption.IGNORE_CASE),
+            setOf("stepmom", "stepmother", "step mom", "step mother", "step mommy", "stepmommy", "step mama")),
+        Subject("milf", Regex("\\bmilf\\b", RegexOption.IGNORE_CASE), setOf("milf")),
         Subject("stepsister", Regex("\\b(step)?(sister|sis)\\b", RegexOption.IGNORE_CASE),
             setOf("stepsister", "step sister")),
         Subject("teen", Regex("\\bteen\\b", RegexOption.IGNORE_CASE), setOf("teen")),
@@ -191,60 +192,59 @@ object SimilarVideos {
     private fun tagSet(text: String): Set<String> =
         text.split(',').map { it.trim().replace('-', ' ').lowercase() }.filter { it.isNotEmpty() }.toSet()
 
-    /**
-     * The video's category, as the strongest search terms the evidence supports. The
-     * site's explicit category field is primary evidence; its tags and keywords are
-     * secondary and never decide alone:
-     *  1. a subject the title names AND the category field confirms;
-     *  2. a subject the category field names, when the title names none;
-     *  3. a subject only in the tags/keywords, only when the title also names it;
-     *  4. a title word alone, only when the site gave no metadata at all.
-     * A category field that does not confirm the title word drops it as ambiguous.
-     * Empty means no reliable category, and the caller says so.
-     */
-    fun categoryTerms(title: String, meta: SiteMeta, max: Int = 2): List<String> {
-        val primary = tagSet(meta.categories)
-        val secondary = tagSet(meta.tags)
-        val fromTitle = SUBJECTS.filter { it.titleRx.containsMatchIn(title) }
-        val inPrimary = SUBJECTS.filter { s -> s.tags.any { it in primary } }
-        val inSecondary = SUBJECTS.filter { s -> s.tags.any { it in secondary } }
-        val out = ArrayList<String>()
-        fromTitle.filter { t -> inPrimary.any { it.label == t.label } }.forEach { out.add(it.label) }
-        inPrimary.forEach { if (it.label !in out) out.add(it.label) }
-        fromTitle.filter { t -> inSecondary.any { it.label == t.label } }
-            .forEach { if (it.label !in out) out.add(it.label) }
-        if (primary.isEmpty() && secondary.isEmpty()) {
-            fromTitle.forEach { if (it.label !in out) out.add(it.label) }
-        }
-        return out.take(max)
+    private fun subjectsIn(fields: String): Set<String> {
+        val values = tagSet(fields)
+        return SUBJECTS.filter { subject -> subject.tags.any { it in values } }.map { it.label }.toSet()
     }
 
-    /** The ranking used by the Activity after both performer searches complete. */
-    internal fun rankPerformerRows(
-        categorySearch: List<SimilarItem>, performerSearch: List<SimilarItem>, terms: List<String>
-    ): List<SimilarItem> = (categorySearch + performerSearch)
-        .distinctBy { it.url.ifBlank { it.id } }
-        .sortedByDescending { categoryHits(it, terms) }
-
-    /**
-     * How many of the category terms this row carries. Primary evidence is the row's
-     * explicit category field: a row that has one is judged on it alone, so a topic
-     * that is only a secondary tag, or only a word in its title, never promotes it.
-     * A row with no category field needs its tags and its title to agree. A row with
-     * neither stays name-only.
-     */
-    fun categoryHits(item: SimilarItem, terms: List<String>): Int {
-        val primary = tagSet(item.categories)
-        val secondary = tagSet(item.tags)
-        return terms.count { term ->
-            val subject = SUBJECTS.firstOrNull { it.label == term } ?: return@count false
-            when {
-                primary.isNotEmpty() -> subject.tags.any { it in primary }
-                secondary.isNotEmpty() ->
-                    subject.tags.any { it in secondary } && subject.titleRx.containsMatchIn(item.title)
-                else -> false
-            }
+    /** Choose at most one subject, or leave the strict section empty. */
+    internal fun verifiedCategory(title: String, meta: SiteMeta): String? {
+        val titleSubjects = SUBJECTS.filter { it.titleRx.containsMatchIn(title) }
+            .map { it.label }.toSet()
+        val primary = subjectsIn(meta.categories)
+        val secondary = subjectsIn(meta.tags)
+        // The broad genre can coexist with the specific subject, but cannot stand in for it.
+        if ("step mother" in titleSubjects) {
+            val specific = "step mother"
+            val broad = setOf("milf", specific)
+            if ((titleSubjects - broad).isNotEmpty() || (primary - broad).isNotEmpty()) return null
+            return specific.takeIf { it in primary || it in secondary }
         }
+        if (titleSubjects.size > 1) return null
+        val titleCategory = titleSubjects.singleOrNull()
+        if (titleCategory != null) {
+            if (primary.any { it != titleCategory }) return null
+            return titleCategory.takeIf { it in primary || it in secondary }
+        }
+        return primary.singleOrNull()
+    }
+
+    private fun hasPerformer(item: SimilarItem, performer: String): Boolean {
+        val name = performer.trim().replace(Regex("\\s+"), " ")
+        if (name.isEmpty()) return false
+        val title = item.title.replace(Regex("\\s+"), " ")
+        val explicitCredit = performerFromTitle(title)
+        if (explicitCredit.isNotBlank()) return explicitCredit.equals(name, ignoreCase = true)
+        val wholeName = Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(name) + "(?![\\p{L}\\p{N}])",
+            RegexOption.IGNORE_CASE)
+        val channel = item.channel.removePrefix(item.source + " — ").trim()
+        return wholeName.containsMatchIn(title) || channel.equals(name, ignoreCase = true)
+    }
+
+    /** No source, rank, or search term can put an unverified row in the strict group. */
+    internal fun splitPerformerRows(
+        rows: List<SimilarItem>, performer: String, category: String?, selfId: String = "", selfUrl: String = ""
+    ): Pair<List<SimilarItem>, List<SimilarItem>> {
+        val strict = ArrayList<SimilarItem>()
+        val other = ArrayList<SimilarItem>()
+        rows.filterNot { it.id == selfId || it.id == "dm:$selfId" || it.url == selfUrl }
+            .groupBy { it.url }.values.forEach { variants ->
+                val verified = category != null && variants.all {
+                    hasPerformer(it, performer) && verifiedCategory(it.title, SiteMeta(it.categories, it.tags)) == category
+                }
+                (if (verified) strict else other).add(variants.first())
+            }
+        return strict to other
     }
 
     /**

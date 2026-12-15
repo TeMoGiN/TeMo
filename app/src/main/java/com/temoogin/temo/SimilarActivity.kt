@@ -65,7 +65,6 @@ class SimilarActivity : AppCompatActivity() {
     /** What each source answered, kept for the empty state only: it explains a list
      *  that came back empty. It is never printed under a count. */
     private var sourceFigures: String = ""
-    private var categoryTerms: List<String> = emptyList()
 
     private sealed class Row {
         class Header(val text: String) : Row()
@@ -147,6 +146,7 @@ class SimilarActivity : AppCompatActivity() {
             return
         }
         if (searchJob?.isActive == true) return
+        val enteredActor = etActor.text.toString().trim()
         SimilarVideos.cancel()
         setBusy(true)
         rows.clear()
@@ -182,24 +182,19 @@ class SimilarActivity : AppCompatActivity() {
                 // have nothing to do with it, and their results were the noise.
                 val adult = category == SimilarCategory.ADULT
 
-                // Who is in this video, in the order that decides it: the name he typed
-                // wins whatever the link is, then the title's own «Name - Title» shape,
-                // then the site's own record. A general link keeps the credit line that
-                // already filled the actor field.
-                val fromTitle = if (adult) SimilarVideos.performerFromTitle(title) else ""
-                val performer = when {
-                    actor.isNotBlank() -> actor
-                    fromTitle.isNotBlank() -> fromTitle
-                    adult -> withContext(Dispatchers.IO) {
-                        if (identity.extractorKey.lowercase(Locale.ROOT).startsWith("pornhub")) {
-                            SimilarHttp.pornhubPerformers(identity.videoId).firstOrNull().orEmpty()
-                        } else {
-                            ""
-                        }
-                    }
-                    else -> ""
-                }
-                categoryTerms = emptyList()
+                // Derive the strict performer from the linked video, not an edited query.
+                // A name the user enters still chooses which performer to search for.
+                val fromTitle = if (adult) SimilarVideos.performerFromTitle(identity.title) else ""
+                val sitePerformer = if (adult && fromTitle.isBlank() &&
+                    identity.extractorKey.lowercase(Locale.ROOT).startsWith("pornhub")) {
+                    withContext(Dispatchers.IO) { SimilarHttp.pornhubPerformers(identity.videoId).singleOrNull().orEmpty() }
+                } else ""
+                val originalPerformer = fromTitle.ifBlank { sitePerformer }
+                val performer = if (adult) enteredActor.ifBlank { originalPerformer } else actor
+                // The strict section means the performer of this link. A manual search can show
+                // other results, but cannot redefine who the linked video credits.
+                val strictPerformer = originalPerformer
+                var matchedCategory: String? = null
                 if (adult && performer.isBlank()) {
                     val said = getString(R.string.similar_no_performer)
                     sourceNote = if (sourceNote.isBlank()) said else said + " · " + sourceNote
@@ -229,11 +224,11 @@ class SimilarActivity : AppCompatActivity() {
                             val host = identity.webpageUrl.substringAfter("://", identity.webpageUrl)
                                 .substringBefore('/').removePrefix("www.")
                             val siteTags = SimilarHttp.categoriesOf(
-                                identity.extractorKey, host, identity.videoId, title
+                                identity.extractorKey, host, identity.videoId, identity.title
                             )
-                            categoryTerms = SimilarVideos.categoryTerms(title, siteTags)
+                            matchedCategory = SimilarVideos.verifiedCategory(identity.title, siteTags)
                             val both = ArrayList<SimilarItem>()
-                            for (term in categoryTerms) {
+                            for (term in listOfNotNull(matchedCategory)) {
                                 both.addAll(
                                     mergeOutcomes(
                                         SimilarFanout.run(
@@ -257,7 +252,7 @@ class SimilarActivity : AppCompatActivity() {
                                     performer
                                 )
                             )
-                            SimilarVideos.rankPerformerRows(both, alone, categoryTerms)
+                            both + alone
                         } else {
                             withTimeout(SEARCH_TIMEOUT_MS) {
                                 SimilarVideos.searchWith(
@@ -274,7 +269,7 @@ class SimilarActivity : AppCompatActivity() {
                 }
 
                 if (adult && performer.isNotBlank()) {
-                    val said = if (categoryTerms.isEmpty()) {
+                    val said = if (matchedCategory == null) {
                         getString(R.string.similar_no_category)
                     } else {
                         null
@@ -347,39 +342,32 @@ class SimilarActivity : AppCompatActivity() {
                     }
                     if (fresh.isNotEmpty()) sections.add(label to fresh)
                 }
-                if (performer.isNotBlank()) {
-                    // She for the adult branch, he for a film's credit line: the two
-                    // labels are not the same word in Arabic.
-                    val label = if (adult) {
-                        getString(R.string.similar_group_performer, performer)
-                    } else {
-                        getString(R.string.similar_group_actor, performer)
+                if (adult) {
+                    sections.addAll(adultSections(byPerformer + related + others, strictPerformer,
+                        matchedCategory, identity.videoId, identity.webpageUrl))
+                    if (sections.none { it.second.isNotEmpty() }) {
+                        setBusy(false)
+                        showAdultEmpty()
+                        return@launch
                     }
-                    addSection(label, byPerformer)
-                }
-                addSection(
-                    if (site != null) {
-                        getString(R.string.similar_group_site, site.label)
-                    } else {
-                        getString(R.string.similar_group_related)
-                    },
-                    related
-                )
-                addSection(
-                    if (adult) {
-                        getString(R.string.similar_group_adult)
-                    } else {
-                        getString(R.string.similar_group_other)
-                    },
-                    others
-                )
-                if (fellBack) {
-                    addSection(getString(R.string.similar_group_title), byName)
-                    addSection(getString(R.string.similar_group_channel), second)
+                } else {
+                    if (performer.isNotBlank()) {
+                        addSection(getString(R.string.similar_group_actor, performer), byPerformer)
+                    }
+                    addSection(
+                        if (site != null) getString(R.string.similar_group_site, site.label)
+                        else getString(R.string.similar_group_related),
+                        related
+                    )
+                    addSection(getString(R.string.similar_group_other), others)
+                    if (fellBack) {
+                        addSection(getString(R.string.similar_group_title), byName)
+                        addSection(getString(R.string.similar_group_channel), second)
+                    }
                 }
 
                 render(sections, category)
-                saveState(link, title, actor, sections)
+                saveState(link, title, actor, sections, category)
                 setBusy(false)
             } catch (c: kotlinx.coroutines.CancellationException) {
                 throw c
@@ -435,6 +423,16 @@ class SimilarActivity : AppCompatActivity() {
             }
         }
 
+    internal fun adultSections(rows: List<SimilarItem>, performer: String, subject: String?,
+        selfId: String = "", selfUrl: String = ""): List<Pair<String, List<SimilarItem>>> {
+        val (strict, other) = SimilarVideos.splitPerformerRows(rows, performer, subject, selfId, selfUrl)
+        return listOf(
+            getString(if (strict.isEmpty()) R.string.similar_group_strict_empty
+                else R.string.similar_group_strict) to strict,
+            getString(R.string.similar_group_unverified) to other
+        )
+    }
+
     /** One list of labelled sections: same site, other sites, and the fallback. */
     private fun render(
         sections: List<Pair<String, List<SimilarItem>>>,
@@ -442,8 +440,10 @@ class SimilarActivity : AppCompatActivity() {
     ) {
         rows.clear()
         var total = 0
-        for ((label, items) in sections) {
-            if (items.isEmpty()) continue
+        for ((index, section) in sections.withIndex()) {
+            val (label, items) = section
+            if (items.isEmpty() && !(category == SimilarCategory.ADULT && index == 0 &&
+                    sections.any { it.second.isNotEmpty() })) continue
             rows.add(Row.Header(label))
             items.forEach { rows.add(Row.Item(it)) }
             total += items.size
@@ -604,7 +604,8 @@ class SimilarActivity : AppCompatActivity() {
         link: String,
         title: String,
         actor: String,
-        sections: List<Pair<String, List<SimilarItem>>>
+        sections: List<Pair<String, List<SimilarItem>>>,
+        category: SimilarCategory
     ) {
         val array = JSONArray()
         for ((label, items) in sections) {
@@ -620,6 +621,7 @@ class SimilarActivity : AppCompatActivity() {
             put("title", title)
             put("actor", actor)
             put("sections", array)
+            if (category == SimilarCategory.ADULT) put("strictAdultSections", true)
         }
         getSharedPreferences(PREFS, MODE_PRIVATE)
             .edit().putString(KEY_STATE, state.toString()).apply()
@@ -638,7 +640,8 @@ class SimilarActivity : AppCompatActivity() {
                 for (i in 0 until array.length()) {
                     val row = array.optJSONObject(i) ?: continue
                     val items = fromJson(row.optJSONArray("items"))
-                    if (items.isNotEmpty()) sections.add(row.optString("label") to items)
+                    if (items.isNotEmpty() || state.optBoolean("strictAdultSections"))
+                        sections.add(row.optString("label") to items)
                 }
             } else {
                 // A list saved before sections existed: the two lists it had.
@@ -651,15 +654,16 @@ class SimilarActivity : AppCompatActivity() {
                     sections.add(getString(R.string.similar_group_channel) to second)
                 }
             }
-            render(
-                sections,
-                SimilarSources.classify(
-                    this,
-                    state.optString("link"),
-                    "",
-                    state.optString("title")
-                )
-            )
+            val category = SimilarSources.classify(this, state.optString("link"), "", state.optString("title"))
+            val strictSession = state.optBoolean("strictAdultSections")
+            // Old sessions had mixed sections and omitted evidence. Keep those rows below an
+            // empty strict section until a new search can confirm them.
+            render(when {
+                category != SimilarCategory.ADULT -> sections
+                !strictSession -> adultSections(sections.flatMap { it.second }, "", null)
+                else -> sections
+            }, category)
+
         } catch (e: Exception) {
             // A saved list that will not parse is not worth a crash.
         }
