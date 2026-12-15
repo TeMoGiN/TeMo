@@ -290,15 +290,6 @@ object SimilarVideos {
         return strict to other
     }
 
-    internal fun rankStrict(items: List<SimilarItem>, sourceSeconds: Long): List<SimilarItem> {
-        fun distance(item: SimilarItem): Long = when {
-            sourceSeconds <= 0 -> 0L
-            item.durationSec <= 0 -> Long.MAX_VALUE
-            else -> kotlin.math.abs(item.durationSec - sourceSeconds)
-        }
-        return items.sortedWith(compareBy<SimilarItem>(::distance).thenByDescending { it.viewCount.coerceAtLeast(0) })
-    }
-
     private val COPY_WORDS = Regex("[\\p{L}\\p{N}]+")
     private fun copyWords(title: String) = COPY_WORDS.findAll(title.lowercase(java.util.Locale.ROOT))
         .map { it.value }.toList()

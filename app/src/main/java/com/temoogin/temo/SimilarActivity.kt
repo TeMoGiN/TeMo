@@ -430,8 +430,7 @@ class SimilarActivity : AppCompatActivity() {
         selfId: String = "", selfUrl: String = "", original: SimilarItem? = null): List<Pair<String, List<SimilarItem>>> {
         val (matched, rest) = SimilarVideos.splitPerformerRows(rows, performer, subject, selfId, selfUrl)
         val sourceRow = listOfNotNull(original)
-        val strict = SimilarVideos.withoutCrossSiteCopies(SimilarVideos.rankStrict(matched,
-            original?.durationSec ?: 0L), sourceRow)
+        val strict = SimilarVideos.withoutCrossSiteCopies(matched, sourceRow)
         val other = SimilarVideos.withoutCrossSiteCopies(rest, sourceRow + strict)
         return listOf(
             getString(if (strict.isEmpty()) R.string.similar_group_strict_empty

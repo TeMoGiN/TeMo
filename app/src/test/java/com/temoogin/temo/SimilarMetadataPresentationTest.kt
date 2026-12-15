@@ -23,13 +23,6 @@ class SimilarMetadataPresentationTest {
     private fun row(id: String, title: String, sec: Long, views: Long, thumb: String = "", host: String = "a.example.invalid") =
         SimilarItem(id, title, "Casey Rivera", sec, views, thumb, "https://$host/video/$id", categories = "massage")
 
-    @Test fun rankingUsesDurationThenViewsAndMissingTimeFallsBackToViews() {
-        val items = listOf(row("unknown", "Unknown", 0, 9000), row("far", "Far", 150, 4000),
-            row("nearLow", "Near low", 110, 99), row("nearHigh", "Near high", 130, 100))
-        assertEquals(listOf("nearHigh", "nearLow", "far", "unknown"), SimilarVideos.rankStrict(items, 120).map { it.id })
-        assertEquals(listOf("unknown", "far", "nearHigh", "nearLow"), SimilarVideos.rankStrict(items, 0).map { it.id })
-    }
-
     @Test fun copiesNeedDistinctiveTitlePreciseDurationAndMatchingImage() {
         val base = row("one", "Casey Rivera - Full shoulder massage tutorial", 129, 5100,
             "https://cdn.example.invalid/frames/asset1234.jpg?size=large")
@@ -46,7 +39,7 @@ class SimilarMetadataPresentationTest {
             SimilarVideos.withoutCrossSiteCopies(listOf(base, duplicate, differentImage, unknownTime)).map { it.id })
     }
 
-    @Test fun actualScreenShowsOriginalThenRankedMatchesAndHonestMetadata() {
+    @Test fun actualScreenShowsOriginalThenMatchesInStableOrderAndHonestMetadata() {
         val app = RuntimeEnvironment.getApplication()
         val controller = Robolectric.buildActivity(SimilarActivity::class.java, Intent(app, SimilarActivity::class.java)).setup()
         val activity = controller.get()
@@ -59,9 +52,9 @@ class SimilarMetadataPresentationTest {
         val unknown = row("missing", "Casey Rivera - Gentle massage sequence", 0, 0)
         val other = row("other", "Casey Rivera - Weekend highlights", 0, 0).copy(categories = "compilation")
         val sections = listOf(header to listOf(original)) + activity.adultSections(
-            listOf(original, farther, duplicate, unknown, nearer, other), "Casey Rivera",
+            listOf(original, farther, nearer, duplicate, unknown, other), "Casey Rivera",
             SimilarVideos.CategoryMatch("massage"), original.id, original.url, original)
-        assertEquals(listOf("near", "far", "missing"), sections[1].second.map { it.id })
+        assertEquals(listOf("far", "near", "missing"), sections[1].second.map { it.id })
         val render = activity.javaClass.getDeclaredMethod("render", List::class.java, SimilarCategory::class.java)
         render.isAccessible = true
         render.invoke(activity, sections, SimilarCategory.ADULT)
@@ -72,7 +65,7 @@ class SimilarMetadataPresentationTest {
         val text = allTexts(list).toList()
         assertTrue(text.indexOf(header) >= 0)
         assertTrue(text.indexOf(original.title) in (text.indexOf(header) + 1) until text.indexOf(activity.getString(R.string.similar_group_strict)))
-        assertTrue(text.indexOf(nearer.title) < text.indexOf(farther.title))
+        assertTrue(text.indexOf(farther.title) < text.indexOf(nearer.title))
         assertTrue(text.indexOf(unknown.title) < text.indexOf(activity.getString(R.string.similar_group_unverified)))
         val unavailable = activity.getString(R.string.similar_metadata_unknown)
         assertTrue(text.contains(activity.getString(R.string.similar_stats, unavailable, unavailable)))
@@ -80,7 +73,7 @@ class SimilarMetadataPresentationTest {
         val canvas = Canvas(bitmap)
         canvas.drawColor(0xff121212.toInt())
         list.draw(canvas)
-        File("/downloads/temo-ranked-original-metadata.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        File("/downloads/temo-stable-original-metadata.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         controller.pause().stop().destroy()
     }
 
