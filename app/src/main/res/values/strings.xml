@@ -169,6 +169,7 @@
     <string name="similar_group_strict_empty">Same performer and same category: no verified matches</string>
     <string name="similar_group_unverified">Other results</string>
     <string name="similar_no_category">Could not verify the original category</string>
+    <string name="similar_title_category">Category inferred from the original video title</string>
     <string name="similar_no_performer">The link names no performer</string>
     <string name="similar_group_site">From the same site: %1$s</string>
     <string name="similar_group_other">From other sites</string>

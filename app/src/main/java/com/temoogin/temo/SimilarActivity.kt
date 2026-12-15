@@ -194,7 +194,7 @@ class SimilarActivity : AppCompatActivity() {
                 // The strict section means the performer of this link. A manual search can show
                 // other results, but cannot redefine who the linked video credits.
                 val strictPerformer = originalPerformer
-                var matchedCategory: String? = null
+                var matchedCategory: SimilarVideos.CategoryMatch? = null
                 if (adult && performer.isBlank()) {
                     val said = getString(R.string.similar_no_performer)
                     sourceNote = if (sourceNote.isBlank()) said else said + " · " + sourceNote
@@ -226,9 +226,9 @@ class SimilarActivity : AppCompatActivity() {
                             val siteTags = SimilarHttp.categoriesOf(
                                 identity.extractorKey, host, identity.videoId, identity.title
                             )
-                            matchedCategory = SimilarVideos.verifiedCategory(identity.title, siteTags)
+                            matchedCategory = SimilarVideos.resolveCategory(identity.title, siteTags)
                             val both = ArrayList<SimilarItem>()
-                            for (term in listOfNotNull(matchedCategory)) {
+                            for (term in matchedCategory?.queryTerms.orEmpty()) {
                                 both.addAll(
                                     mergeOutcomes(
                                         SimilarFanout.run(
@@ -269,10 +269,10 @@ class SimilarActivity : AppCompatActivity() {
                 }
 
                 if (adult && performer.isNotBlank()) {
-                    val said = if (matchedCategory == null) {
-                        getString(R.string.similar_no_category)
-                    } else {
-                        null
+                    val said = when {
+                        matchedCategory == null -> getString(R.string.similar_no_category)
+                        matchedCategory?.titleFallback == true -> getString(R.string.similar_title_category)
+                        else -> null
                     }
                     if (said != null) {
                         sourceNote = if (sourceNote.isBlank()) said else said + " · " + sourceNote
@@ -423,7 +423,7 @@ class SimilarActivity : AppCompatActivity() {
             }
         }
 
-    internal fun adultSections(rows: List<SimilarItem>, performer: String, subject: String?,
+    internal fun adultSections(rows: List<SimilarItem>, performer: String, subject: SimilarVideos.CategoryMatch?,
         selfId: String = "", selfUrl: String = ""): List<Pair<String, List<SimilarItem>>> {
         val (strict, other) = SimilarVideos.splitPerformerRows(rows, performer, subject, selfId, selfUrl)
         return listOf(

@@ -174,7 +174,7 @@ object SimilarVideos {
         Subject("step mother", Regex("\\bstep[ -]?(mother|mom|mommy|mama)\\b", RegexOption.IGNORE_CASE),
             setOf("stepmom", "stepmother", "step mom", "step mother", "step mommy", "stepmommy", "step mama")),
         Subject("milf", Regex("\\bmilf\\b", RegexOption.IGNORE_CASE), setOf("milf")),
-        Subject("stepsister", Regex("\\b(step)?(sister|sis)\\b", RegexOption.IGNORE_CASE),
+        Subject("stepsister", Regex("\\bstep[ -]?(sister|sis)\\b", RegexOption.IGNORE_CASE),
             setOf("stepsister", "step sister")),
         Subject("teen", Regex("\\bteen\\b", RegexOption.IGNORE_CASE), setOf("teen")),
         Subject("massage", Regex("\\bmassage\\b", RegexOption.IGNORE_CASE), setOf("massage")),
@@ -197,10 +197,40 @@ object SimilarVideos {
         return SUBJECTS.filter { subject -> subject.tags.any { it in values } }.map { it.label }.toSet()
     }
 
+    internal data class CategoryMatch(val subject: String, val titleFallback: Boolean = false) {
+        val queryTerms: List<String> get() = when {
+            titleFallback && subject == "step mother" -> listOf(subject, "stepmom")
+            else -> listOf(subject)
+        }
+    }
+
+    private fun titleSubjects(title: String): Set<String> = SUBJECTS
+        .filter { it.titleRx.containsMatchIn(title) }.map { it.label }.toSet()
+
+    private fun broadContext(subject: String): Set<String> = when (subject) {
+        "step mother" -> setOf(subject, "milf")
+        else -> setOf(subject)
+    }
+
+    private fun matchesExactTitleSubject(title: String, subject: String): Boolean {
+        val found = titleSubjects(title)
+        return subject in found && (found - broadContext(subject)).isEmpty()
+    }
+
+    /** Use the original title as evidence if genuinely missing specific metadata. */
+    internal fun resolveCategory(title: String, meta: SiteMeta): CategoryMatch? {
+        verifiedCategory(title, meta)?.let { return CategoryMatch(it) }
+        val found = titleSubjects(title)
+        val specific = if ("step mother" in found) "step mother" else found.singleOrNull() ?: return null
+        if (specific in setOf("milf", "compilation", "lingerie", "pov")) return null
+        if (!matchesExactTitleSubject(title, specific)) return null
+        if ((subjectsIn(meta.categories) - broadContext(specific)).isNotEmpty()) return null
+        return CategoryMatch(specific, titleFallback = true)
+    }
+
     /** Choose at most one subject, or leave the strict section empty. */
     internal fun verifiedCategory(title: String, meta: SiteMeta): String? {
-        val titleSubjects = SUBJECTS.filter { it.titleRx.containsMatchIn(title) }
-            .map { it.label }.toSet()
+        val titleSubjects = titleSubjects(title)
         val primary = subjectsIn(meta.categories)
         val secondary = subjectsIn(meta.tags)
         // The broad genre can coexist with the specific subject, but cannot stand in for it.
@@ -233,14 +263,27 @@ object SimilarVideos {
 
     /** No source, rank, or search term can put an unverified row in the strict group. */
     internal fun splitPerformerRows(
-        rows: List<SimilarItem>, performer: String, category: String?, selfId: String = "", selfUrl: String = ""
+        rows: List<SimilarItem>, performer: String, category: CategoryMatch?, selfId: String = "", selfUrl: String = ""
     ): Pair<List<SimilarItem>, List<SimilarItem>> {
         val strict = ArrayList<SimilarItem>()
         val other = ArrayList<SimilarItem>()
-        rows.filterNot { it.id == selfId || it.id == "dm:$selfId" || it.url == selfUrl }
+        fun canonicalHost(url: String): String = try {
+            java.net.URI(url).host.orEmpty().lowercase().removePrefix("www.")
+        } catch (_: Exception) { "" }
+        val originalHost = canonicalHost(selfUrl)
+        rows.filterNot {
+            it.id == selfId || it.id == "dm:$selfId" || it.url == selfUrl ||
+                (selfId.isNotBlank() && originalHost.isNotBlank() && it.id.substringAfterLast(':') == selfId &&
+                    canonicalHost(it.url) == originalHost)
+        }
             .groupBy { it.url }.values.forEach { variants ->
                 val verified = category != null && variants.all {
-                    hasPerformer(it, performer) && verifiedCategory(it.title, SiteMeta(it.categories, it.tags)) == category
+                    hasPerformer(it, performer) && if (category.titleFallback) {
+                        matchesExactTitleSubject(it.title, category.subject) &&
+                            (subjectsIn(it.categories) - broadContext(category.subject)).isEmpty()
+                    } else {
+                        verifiedCategory(it.title, SiteMeta(it.categories, it.tags)) == category.subject
+                    }
                 }
                 (if (verified) strict else other).add(variants.first())
             }

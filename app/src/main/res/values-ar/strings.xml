@@ -169,6 +169,7 @@
     <string name="similar_group_strict_empty">نفس الممثلة ونفس التصنيف: لا توجد نتائج مؤكدة</string>
     <string name="similar_group_unverified">نتائج أخرى</string>
     <string name="similar_no_category">تعذّر تأكيد تصنيف الفيديو الأصلي</string>
+    <string name="similar_title_category">التصنيف مستنتج من عنوان الفيديو الأصلي</string>
     <string name="similar_no_performer">اللينك مافيهوش اسم ممثلة</string>
     <string name="similar_group_site">من الموقع نفسه: %1$s</string>
     <string name="similar_group_other">من مواقع أخرى</string>

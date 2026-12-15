@@ -34,7 +34,7 @@ class SimilarCategoryRankingTest {
     private val differentPerson = row("different", "Jamie Taylor - Massage tutorial", "massage")
     private val source = SiteMeta(categories = "massage", tags = "compilation,hd")
     private val actor = "Casey Rivera"
-    private fun category() = SimilarVideos.verifiedCategory("Casey Rivera - Massage tutorial", source)
+    private fun category() = SimilarVideos.resolveCategory("Casey Rivera - Massage tutorial", source)
 
     @Test
     fun onlyConfirmedCategoryAndPerformerCanEnterTopSection() {
@@ -62,15 +62,36 @@ class SimilarCategoryRankingTest {
 
     @Test
     fun narrowTopicDoesNotCollapseIntoBroadGenre() {
-        val original = SimilarVideos.verifiedCategory("Casey Rivera - It's Step mother's day",
+        val original = SimilarVideos.resolveCategory("Casey Rivera - It's Step mother's day",
             SiteMeta(categories = "milf", tags = "stepmom"))
-        assertEquals("step mother", original)
+        assertEquals(SimilarVideos.CategoryMatch("step mother"), original)
         val matching = row("specific", "Casey Rivera - Step-mom's day", "milf", "stepmom")
         val broad = row("broad", "Casey Rivera - MILF highlights", "milf", "stepmom")
         val conflict = row("conflict", "Casey Rivera - Step mother's day", "compilation", "stepmom")
         val (strict, other) = SimilarVideos.splitPerformerRows(listOf(broad, matching, conflict), actor, original)
         assertEquals(listOf("specific"), strict.map { it.id })
         assertEquals(listOf("broad", "conflict"), other.map { it.id })
+    }
+
+    @Test
+    fun titleFallbackUsesSpecificWordsAndStillRequiresPerformer() {
+        val category = SimilarVideos.resolveCategory("Casey Rivera - It's Step mother's day", SiteMeta("milf", ""))!!
+        assertEquals(true, category.titleFallback)
+        assertEquals(listOf("step mother", "stepmom"), category.queryTerms)
+        val clear = row("title", "Casey Rivera - Step Mother's day", categories = "milf")
+        val joined = row("joined", "Casey Rivera - Stepmom catches up")
+        val generic = row("generic", "Casey Rivera - Mother's day", "milf", "stepmom")
+        val scattered = row("scattered", "Casey Rivera - Step up for your mother")
+        val wrongPerson = row("other", "Jamie Taylor - Step Mother's day", categories = "milf")
+        val contradictory = row("ambiguous", "Casey Rivera - Stepmom compilation", "compilation")
+        val sameVideo = clear.copy(id = "sample:42", link = "https://www.example.invalid/42/new-slug/")
+        val (strict, other) = SimilarVideos.splitPerformerRows(
+            listOf(generic, sameVideo, clear, wrongPerson, joined, scattered, contradictory), actor, category,
+            selfId = "42", selfUrl = "https://example.invalid/42/old-slug/?feature=share")
+        assertEquals(listOf("title", "joined"), strict.map { it.id })
+        assertEquals(listOf("generic", "other", "scattered", "ambiguous"), other.map { it.id })
+        assertEquals(null, SimilarVideos.resolveCategory("Casey Rivera - Step mother's day", SiteMeta("compilation", "")))
+        assertEquals(null, SimilarVideos.resolveCategory("Casey Rivera - Mother's day", SiteMeta("", "stepmom")))
     }
 
     @Test
