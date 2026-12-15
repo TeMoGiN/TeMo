@@ -77,6 +77,14 @@ HTTP_SOURCES = [
         "count_path": ("data",),
     },
     {
+        # The one adult site that answers a search without a key. Its own webmaster
+        # JSON, not the page: the page refuses this app's address outright.
+        "id": "pornhub", "label": "PornHub", "category": "ADULT", "kind": "http",
+        "playable": True,
+        "probe": "https://www.pornhub.com/webmasters/search?search={q}&thumbsize=medium",
+        "count_path": ("videos",),
+    },
+    {
         "id": "odysee", "label": "Odysee", "category": "VIDEO", "kind": "http",
         "playable": True,
         "probe": "https://api.na-backend.odysee.com/api/v1/proxy?m=claim_search",
@@ -172,9 +180,14 @@ def main():
         })
         print("engine %-12s rows=%d %s" % (prefix, rows, error[:60]))
 
+    http_ids = {source["id"] for source in HTTP_SOURCES}
     adult = []
     for cls in classes:
         ie_key = cls.ie_key()
+        if ie_key.lower() in http_ids:
+            # An http source with this id already answers a search; the extractor
+            # row would only repeat it, with no way to search.
+            continue
         valid = getattr(cls, "_VALID_URL", "") or ""
         if isinstance(valid, (list, tuple)):
             valid = " ".join(str(v) for v in valid)

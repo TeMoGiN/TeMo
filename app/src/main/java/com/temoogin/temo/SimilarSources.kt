@@ -97,9 +97,48 @@ object SimilarSources {
         return adultCount
     }
 
-    /** The category a link belongs to, from its host first and its metadata second. */
-    fun classify(webpageUrl: String, uploader: String, title: String): SimilarCategory {
-        val host = webpageUrl.substringAfter("://", webpageUrl).substringBefore('/').lowercase()
+    /**
+     * Host markers for the adult sites the engine names generically, so a link the
+     * engine calls "Generic" still lands on the right branch.
+     */
+    private val ADULT_HOST_MARKERS = listOf(
+        "porn", "xxx", "xvideo", "xnxx", "xhamster", "redtube", "youporn", "spankbang",
+        "eporner", "tnaflix", "beeg", "tube8", "porntrex", "hclips", "txxx", "drtuber",
+        "sunporno", "motherless", "empflix", "hentai", "erotic", "onlyfans", "manyvids",
+        "chaturbate", "brazzers"
+    )
+
+    /**
+     * The category a link belongs to.
+     *
+     * Adult comes first and is decided by the engine's own name for the site: the
+     * table's ADULT rows are keyed by extractor, so "PornHub" and
+     * "PornHubPagedVideoList" both land on the adult branch without a host list to
+     * maintain. The host markers are the fallback for a site the engine calls
+     * Generic. Everything else is read from the host and then from the metadata.
+     */
+    fun classify(
+        context: Context,
+        webpageUrl: String,
+        uploader: String,
+        title: String,
+        extractorKey: String = ""
+    ): SimilarCategory {
+        val host = webpageUrl.substringAfter("://", webpageUrl)
+            .substringBefore('/')
+            .substringBefore('?')
+            .lowercase(Locale.ROOT)
+        val key = extractorKey.lowercase(Locale.ROOT)
+        val adultIds = load(context)
+            .filter { it.category == SimilarCategory.ADULT }
+            .map { it.id }
+        if (key.isNotEmpty() && adultIds.any { key == it || key.startsWith(it) }) {
+            return SimilarCategory.ADULT
+        }
+        val labels = host.split('.').filter { it.isNotEmpty() }
+        if (labels.any { label -> ADULT_HOST_MARKERS.any { label.contains(it) } }) {
+            return SimilarCategory.ADULT
+        }
         if (MUSIC_HOSTS.any { host.endsWith(it) }) return SimilarCategory.MUSIC
         if (FILM_HOSTS.any { host.endsWith(it) }) return SimilarCategory.FILM
         val text = (uploader + " " + title).lowercase(Locale.ROOT)

@@ -24,7 +24,8 @@ object SimilarHttp {
         "dailymotion" to { query, limit -> dailymotion(query, limit) },
         "archive" to { query, limit -> archive(query, limit) },
         "peertube" to { query, limit -> peertube(query, limit) },
-        "odysee" to { query, limit -> odysee(query, limit) }
+        "odysee" to { query, limit -> odysee(query, limit) },
+        "pornhub" to { query, limit -> pornhub(query, limit) }
     )
 
     private const val TIMEOUT_MS = 12000
@@ -72,6 +73,66 @@ object SimilarHttp {
         } finally {
             conn?.disconnect()
         }
+    }
+
+
+    /**
+     * PornHub: its own webmaster JSON, the one adult source in the table that answers
+     * a search without a key. It answers thirty rows whatever the query, so the list
+     * is cut to the limit; the performers it names are the row's second line.
+     */
+    fun pornhub(query: String, limit: Int): List<SimilarItem> {
+        val root = getJson(
+            "https://www.pornhub.com/webmasters/search?search=" + encode(query) +
+                "&thumbsize=medium"
+        ) ?: return emptyList()
+        val videos = root.optJSONArray("videos") ?: return emptyList()
+        val out = ArrayList<SimilarItem>()
+        for (i in 0 until videos.length()) {
+            if (out.size >= limit) break
+            val row = videos.optJSONObject(i) ?: continue
+            val id = row.optString("video_id").trim()
+            val title = row.optString("title").trim()
+            if (id.isEmpty() || title.isEmpty()) continue
+            val link = row.optString("url").trim()
+                .ifBlank { "https://www.pornhub.com/view_video.php?viewkey=" + id }
+            out.add(
+                SimilarItem(
+                    id = "ph:" + id,
+                    title = title,
+                    channel = performers(row),
+                    durationSec = clockOf(row.optString("duration")),
+                    viewCount = row.optLong("views"),
+                    thumbnail = row.optString("default_thumb").ifBlank {
+                        row.optString("thumb")
+                    },
+                    link = link,
+                    source = "PornHub"
+                )
+            )
+        }
+        return out
+    }
+
+    private fun performers(row: JSONObject): String {
+        val list = row.optJSONArray("pornstars") ?: return ""
+        val names = ArrayList<String>()
+        for (i in 0 until list.length()) {
+            val name = list.optJSONObject(i)?.optString("pornstar_name").orEmpty().trim()
+            if (name.isNotEmpty()) names.add(name)
+        }
+        return names.take(3).joinToString(", ")
+    }
+
+    /** "10:30" and "1:02:11" to seconds. */
+    private fun clockOf(text: String): Long {
+        if (text.isBlank()) return 0L
+        var total = 0L
+        for (part in text.split(':')) {
+            val number = part.trim().toLongOrNull() ?: return 0L
+            total = total * 60 + number
+        }
+        return total
     }
 
     /** Dailymotion: a public search API that answers without a key. */

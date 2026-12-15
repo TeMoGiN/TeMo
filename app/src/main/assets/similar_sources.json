@@ -485,15 +485,15 @@
   {
    "id": "pornhub",
    "label": "PornHub",
-   "ie_key": "PornHub",
+   "ie_key": null,
    "category": "ADULT",
-   "kind": "engine",
+   "kind": "http",
    "prefix": null,
-   "searchable": false,
+   "searchable": true,
    "playable": true,
-   "reachable": false,
-   "probe_rows": 0,
-   "probe_error": "no search in the engine: only a link can be resolved",
+   "reachable": true,
+   "probe_rows": 30,
+   "probe_error": "",
    "probe_seconds": 0
   },
   {

@@ -43,7 +43,9 @@ data class VideoIdentity(
     val description: String,
     val channelId: String,
     val videoId: String,
-    val webpageUrl: String
+    val webpageUrl: String,
+    /** The engine's own name for the site, like "PornHub" or "Youtube". */
+    val extractorKey: String = ""
 )
 
 object Downloader {
@@ -86,7 +88,8 @@ object Downloader {
             description = info.description ?: "",
             channelId = info.uploaderId ?: "",
             videoId = info.id ?: "",
-            webpageUrl = info.webpageUrl ?: url
+            webpageUrl = info.webpageUrl ?: url,
+            extractorKey = info.extractorKey ?: ""
         )
     }
 

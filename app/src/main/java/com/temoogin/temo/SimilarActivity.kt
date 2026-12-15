@@ -163,8 +163,15 @@ class SimilarActivity : AppCompatActivity() {
                     return@launch
                 }
                 val category = SimilarSources.classify(
-                    identity.webpageUrl, identity.uploader, identity.title
+                    this@SimilarActivity,
+                    identity.webpageUrl,
+                    identity.uploader,
+                    identity.title,
+                    identity.extractorKey
                 )
+                // An adult link is answered by adult sites only: the general sites
+                // have nothing to do with it, and their results were the noise.
+                val adult = category == SimilarCategory.ADULT
 
                 // 1. The video's own page, on its own site. This is the list the page
                 //    itself shows beside the video, not a search for its name.
@@ -201,7 +208,7 @@ class SimilarActivity : AppCompatActivity() {
                 val fellBack = related.isEmpty() && others.isEmpty()
                 var byName: List<SimilarItem> = emptyList()
                 var second: List<SimilarItem> = emptyList()
-                if (fellBack) {
+                if (fellBack && !adult) {
                     val all = withContext(Dispatchers.IO) {
                         SimilarFanout.run(this@SimilarActivity, category, base, FANOUT_LIMIT)
                     }
@@ -215,10 +222,17 @@ class SimilarActivity : AppCompatActivity() {
                 }
 
                 if (related.isEmpty() && others.isEmpty() && byName.isEmpty() && second.isEmpty()) {
-                    val reason = outcomes.firstOrNull { it.error != null }?.error
-                        ?: SimilarVideos.lastError
+                    val reason = if (adult) {
+                        null
+                    } else {
+                        outcomes.firstOrNull { it.error != null }?.error ?: SimilarVideos.lastError
+                    }
                     setBusy(false)
-                    if (reason != null) showError(reason) else showEmptyState(category)
+                    when {
+                        reason != null -> showError(reason)
+                        adult -> showAdultEmpty()
+                        else -> showEmptyState(category)
+                    }
                     return@launch
                 }
 
@@ -243,7 +257,14 @@ class SimilarActivity : AppCompatActivity() {
                     },
                     related
                 )
-                addSection(getString(R.string.similar_group_other), others)
+                addSection(
+                    if (adult) {
+                        getString(R.string.similar_group_adult)
+                    } else {
+                        getString(R.string.similar_group_other)
+                    },
+                    others
+                )
                 if (fellBack) {
                     addSection(getString(R.string.similar_group_title), byName)
                     addSection(
@@ -328,6 +349,7 @@ class SimilarActivity : AppCompatActivity() {
         }
         adapter.notifyDataSetChanged()
 
+        tvEmpty.setText(R.string.similar_empty)
         tvEmpty.visibility = if (total == 0) View.VISIBLE else View.GONE
         // What was routed to, and what could not answer: a source that returns nothing
         // shows up here instead of vanishing from the screen.
@@ -341,13 +363,26 @@ class SimilarActivity : AppCompatActivity() {
             routed.isBlank() -> getString(R.string.similar_count, total)
             else -> getString(R.string.similar_count, total) + " · " + routed
         }
-        btnBrowser.visibility = View.VISIBLE
+        // The browser button offers the YouTube search, which is no help on an
+        // adult link: that branch has its own sites and no YouTube list.
+        btnBrowser.visibility = if (category == SimilarCategory.ADULT) View.GONE else View.VISIBLE
+    }
+
+    /** An adult link, and no adult source answered: say so, offer no YouTube detour. */
+    private fun showAdultEmpty() {
+        rows.clear()
+        adapter.notifyDataSetChanged()
+        tvEmpty.setText(R.string.similar_adult_empty)
+        tvEmpty.visibility = View.VISIBLE
+        tvStatus.text = sourceNote
+        btnBrowser.visibility = View.GONE
     }
 
     /** Nothing came back at all, and no source said why: the plain empty state. */
     private fun showEmptyState(category: SimilarCategory) {
         rows.clear()
         adapter.notifyDataSetChanged()
+        tvEmpty.setText(R.string.similar_empty)
         tvEmpty.visibility = View.VISIBLE
         tvStatus.text = if (sourceNote.isBlank()) {
             SimilarSources.statusLine(this, category)
@@ -503,7 +538,12 @@ class SimilarActivity : AppCompatActivity() {
             }
             render(
                 sections,
-                SimilarSources.classify(state.optString("link"), "", state.optString("title"))
+                SimilarSources.classify(
+                    this,
+                    state.optString("link"),
+                    "",
+                    state.optString("title")
+                )
             )
         } catch (e: Exception) {
             // A saved list that will not parse is not worth a crash.

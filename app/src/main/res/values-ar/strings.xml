@@ -162,6 +162,8 @@
     <string name="similar_actor_note">إن تركت اسم الممثل فارغًا، كانت القائمة الثانية من القناة نفسها.</string>
     <string name="similar_search">ابحث</string>
     <string name="similar_searching">جارٍ البحث…</string>
+    <string name="similar_adult_empty">مفيش فيديوهات مشابهة من مواقع البالغين</string>
+    <string name="similar_group_adult">من مواقع البالغين</string>
     <string name="similar_group_site">من الموقع نفسه: %1$s</string>
     <string name="similar_group_other">من مواقع أخرى</string>
     <string name="similar_group_related">فيديوهات مشابهة</string>

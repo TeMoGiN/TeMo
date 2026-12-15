@@ -162,6 +162,8 @@
     <string name="similar_actor_note">Leave the actor empty and the second list comes from the same channel.</string>
     <string name="similar_search">Search</string>
     <string name="similar_searching">Searching…</string>
+    <string name="similar_adult_empty">No similar videos from adult sites</string>
+    <string name="similar_group_adult">From adult sites</string>
     <string name="similar_group_site">From the same site: %1$s</string>
     <string name="similar_group_other">From other sites</string>
     <string name="similar_group_related">Related videos</string>
