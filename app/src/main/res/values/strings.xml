@@ -165,6 +165,7 @@
     <string name="similar_adult_empty">No similar videos from adult sites</string>
     <string name="similar_group_adult">From adult sites</string>
     <string name="similar_group_performer">Same performer: %1$s</string>
+    <string name="similar_no_category">The link gives no category, so the list is by name only</string>
     <string name="similar_no_performer">The link names no performer</string>
     <string name="similar_group_site">From the same site: %1$s</string>
     <string name="similar_group_other">From other sites</string>

@@ -65,6 +65,7 @@ class SimilarActivity : AppCompatActivity() {
     /** What each source answered, kept for the empty state only: it explains a list
      *  that came back empty. It is never printed under a count. */
     private var sourceFigures: String = ""
+    private var categoryTerms: List<String> = emptyList()
 
     private sealed class Row {
         class Header(val text: String) : Row()
@@ -198,6 +199,7 @@ class SimilarActivity : AppCompatActivity() {
                     }
                     else -> ""
                 }
+                categoryTerms = emptyList()
                 if (adult && performer.isBlank()) {
                     val said = getString(R.string.similar_no_performer)
                     sourceNote = if (sourceNote.isBlank()) said else said + " · " + sourceNote
@@ -221,9 +223,31 @@ class SimilarActivity : AppCompatActivity() {
                 val byPerformer = if (performer.isNotBlank()) {
                     withContext(Dispatchers.IO) {
                         if (adult) {
-                            // Every adult site that answers a name search, asked at once,
-                            // and each row kept only where it carries her name.
-                            mergeOutcomes(
+                            // Her name plus the video's category first, then her name alone.
+                            // Every adult site that answers is asked, and each row is kept
+                            // only where it carries her name.
+                            val host = identity.webpageUrl.substringAfter("://", identity.webpageUrl)
+                                .substringBefore('/').removePrefix("www.")
+                            val siteTags = SimilarHttp.categoriesOf(
+                                identity.extractorKey, host, identity.videoId, title
+                            )
+                            categoryTerms = SimilarVideos.categoryTerms(title, siteTags)
+                            val both = ArrayList<SimilarItem>()
+                            for (term in categoryTerms) {
+                                both.addAll(
+                                    mergeOutcomes(
+                                        SimilarFanout.run(
+                                            this@SimilarActivity,
+                                            SimilarCategory.ADULT,
+                                            performer + " " + term,
+                                            FANOUT_LIMIT,
+                                            emptySet(),
+                                            performer
+                                        )
+                                    )
+                                )
+                            }
+                            val alone = mergeOutcomes(
                                 SimilarFanout.run(
                                     this@SimilarActivity,
                                     SimilarCategory.ADULT,
@@ -233,6 +257,13 @@ class SimilarActivity : AppCompatActivity() {
                                     performer
                                 )
                             )
+                            val terms = categoryTerms
+                            val ranked = (both + alone)
+                                .distinctBy { it.url.ifBlank { it.id } }
+                                .sortedByDescending { SimilarVideos.categoryHits(it, terms) }
+                            // Same performer and same category first; the rest keep the order
+                            // the sites gave them.
+                            ranked
                         } else {
                             withTimeout(SEARCH_TIMEOUT_MS) {
                                 SimilarVideos.searchWith(
@@ -246,6 +277,17 @@ class SimilarActivity : AppCompatActivity() {
                     }
                 } else {
                     emptyList()
+                }
+
+                if (adult && performer.isNotBlank()) {
+                    val said = if (categoryTerms.isEmpty()) {
+                        getString(R.string.similar_no_category)
+                    } else {
+                        null
+                    }
+                    if (said != null) {
+                        sourceNote = if (sourceNote.isBlank()) said else said + " · " + sourceNote
+                    }
                 }
 
                 // 3. Every other site of the same kind, asked at once with the title,

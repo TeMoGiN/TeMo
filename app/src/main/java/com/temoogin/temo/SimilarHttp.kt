@@ -110,7 +110,9 @@ object SimilarHttp {
                         row.optString("thumb")
                     },
                     link = link,
-                    source = "PornHub"
+                    source = "PornHub",
+                    categories = namesOf(row, "categories", "category"),
+                    tags = namesOf(row, "tags", "tag_name")
                 )
             )
         }
@@ -154,7 +156,8 @@ object SimilarHttp {
                     viewCount = row.optLong("views"),
                     thumbnail = row.optJSONObject("default_thumb")?.optString("src").orEmpty(),
                     link = row.optString("url").trim(),
-                    source = "Eporner"
+                    source = "Eporner",
+                    tags = row.optString("keywords")
                 )
             )
         }
@@ -188,7 +191,9 @@ object SimilarHttp {
                     viewCount = row.optLong("video_viewed"),
                     thumbnail = row.optString("scr"),
                     link = "https://" + host + "/videos/" + id + "/" + dir + "/",
-                    source = label
+                    source = label,
+                    categories = row.optString("categories"),
+                    tags = row.optString("tags")
                 )
             )
         }
@@ -213,6 +218,72 @@ object SimilarHttp {
 
     private fun performers(row: JSONObject): String =
         performerNames(row).take(3).joinToString(", ")
+
+    /** One list field of a PornHub row, in either of its shapes, as a comma line. */
+    private fun namesOf(row: JSONObject, key: String, field: String): String {
+        val list = row.optJSONArray(key) ?: return ""
+        val names = ArrayList<String>()
+        for (i in 0 until list.length()) {
+            val one = list.opt(i)
+            val name = if (one is JSONObject) one.optString(field) else one?.toString().orEmpty()
+            if (name.isNotBlank()) names.add(name.trim())
+        }
+        return names.joinToString(",")
+    }
+
+    /**
+     * What the site itself says about the video the link points at: its category
+     * field and its looser tags, kept apart. Eporner only has one keyword list, which
+     * is secondary evidence. Empty when the site does not say.
+     */
+    fun categoriesOf(extractorKey: String, host: String, videoId: String, title: String): SiteMeta {
+        val key = extractorKey.lowercase()
+        return try {
+            when {
+                key.startsWith("pornhub") -> {
+                    val root = getJson(
+                        "https://www.pornhub.com/webmasters/video_by_id?id=" + encode(videoId) +
+                            "&thumbsize=medium"
+                    )
+                    val video = root?.optJSONObject("video")
+                    if (video == null) SiteMeta() else SiteMeta(
+                        namesOf(video, "categories", "category"),
+                        namesOf(video, "tags", "tag_name")
+                    )
+                }
+                key.startsWith("eporner") -> {
+                    val root = getJson(
+                        "https://www.eporner.com/api/v2/video/id/?id=" + encode(videoId) +
+                            "&format=json"
+                    )
+                    SiteMeta("", root?.optString("keywords").orEmpty())
+                }
+                key.startsWith("txxx") || key.startsWith("hclips") -> {
+                    // The network has no by-id call a page can reach, so the video is
+                    // found again by its own title and matched on its id.
+                    val root = getJson(
+                        "https://" + host + "/api/videos2.php?params=86400/str/relevance/30/" +
+                            "search..1.all..&s=" + encode(title)
+                    )
+                    val list = root?.optJSONArray("videos")
+                    var found = SiteMeta()
+                    if (list != null) {
+                        for (i in 0 until list.length()) {
+                            val row = list.optJSONObject(i) ?: continue
+                            if (row.optString("video_id") == videoId) {
+                                found = SiteMeta(row.optString("categories"), row.optString("tags"))
+                                break
+                            }
+                        }
+                    }
+                    found
+                }
+                else -> SiteMeta()
+            }
+        } catch (e: Exception) {
+            SiteMeta()
+        }
+    }
 
     private fun performerNames(row: JSONObject): List<String> {
         val list = row.optJSONArray("pornstars") ?: return emptyList()

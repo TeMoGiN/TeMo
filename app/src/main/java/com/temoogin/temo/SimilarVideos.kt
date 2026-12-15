@@ -6,6 +6,9 @@ import org.json.JSONObject
 import java.util.Locale
 
 /** One row in the «فيديوهات مشابهة» list. */
+/** What a site says about one video: its category field apart from its looser tags. */
+data class SiteMeta(val categories: String = "", val tags: String = "")
+
 data class SimilarItem(
     val id: String,
     val title: String,
@@ -18,7 +21,11 @@ data class SimilarItem(
     /** Which source answered with this row, shown beside the creator. */
     val source: String = "",
     /** The site's own line for the row, like "7.9 مليون · قبل 6 سنوات", when it gave one. */
-    val extra: String = ""
+    val extra: String = "",
+    /** The site's explicit category field for the row, when it has one. Never shown. */
+    val categories: String = "",
+    /** The site's secondary tags or keywords for the row. Never shown. */
+    val tags: String = ""
 ) {
     /** The link the main screen downloads from. */
     val url: String get() = link.ifBlank { "https://www.youtube.com/watch?v=" + id }
@@ -151,6 +158,86 @@ object SimilarVideos {
                 ?: if (response.exitCode != 0) "exit " + response.exitCode else null
         }
         return rows
+    }
+
+    // ---------- category ----------
+
+    /**
+     * The categories that say what a scene is about. Only these can be the video's
+     * category: body type, hair, tattoos, "HD" and the like describe a performer or a
+     * file and would promote unrelated rows, so they are never a category here.
+     * Each entry: the label to search, the words a title uses, the tags a site uses.
+     */
+    private class Subject(val label: String, val titleRx: Regex, val tags: Set<String>)
+
+    private val SUBJECTS = listOf(
+        Subject("milf", Regex("\\b(step)?(mother|mom|mommy|mama|stepmom)'?s?\\b", RegexOption.IGNORE_CASE),
+            setOf("milf", "mom", "mother", "stepmom", "step mom", "step mother")),
+        Subject("stepsister", Regex("\\b(step)?(sister|sis)\\b", RegexOption.IGNORE_CASE),
+            setOf("stepsister", "step sister")),
+        Subject("teen", Regex("\\bteen\\b", RegexOption.IGNORE_CASE), setOf("teen")),
+        Subject("massage", Regex("\\bmassage\\b", RegexOption.IGNORE_CASE), setOf("massage")),
+        Subject("lesbian", Regex("\\blesbian\\b", RegexOption.IGNORE_CASE), setOf("lesbian")),
+        Subject("anal", Regex("\\banal\\b", RegexOption.IGNORE_CASE), setOf("anal")),
+        Subject("threesome", Regex("\\bthreesome\\b", RegexOption.IGNORE_CASE), setOf("threesome")),
+        Subject("creampie", Regex("\\bcreampie\\b", RegexOption.IGNORE_CASE), setOf("creampie")),
+        Subject("compilation", Regex("\\bcompilation\\b", RegexOption.IGNORE_CASE), setOf("compilation")),
+        Subject("interracial", Regex("\\binterracial\\b", RegexOption.IGNORE_CASE), setOf("interracial")),
+        Subject("lingerie", Regex("\\blingerie\\b", RegexOption.IGNORE_CASE), setOf("lingerie")),
+        Subject("pov", Regex("\\bpov\\b", RegexOption.IGNORE_CASE), setOf("pov")),
+        Subject("bdsm", Regex("\\bbdsm\\b", RegexOption.IGNORE_CASE), setOf("bdsm"))
+    )
+
+    private fun tagSet(text: String): Set<String> =
+        text.split(',').map { it.trim().replace('-', ' ').lowercase() }.filter { it.isNotEmpty() }.toSet()
+
+    /**
+     * The video's category, as the strongest search terms the evidence supports. The
+     * site's explicit category field is primary evidence; its tags and keywords are
+     * secondary and never decide alone:
+     *  1. a subject the title names AND the category field confirms;
+     *  2. a subject the category field names, when the title names none;
+     *  3. a subject only in the tags/keywords, only when the title also names it;
+     *  4. a title word alone, only when the site gave no metadata at all.
+     * A category field that does not confirm the title word drops it as ambiguous.
+     * Empty means no reliable category, and the caller says so.
+     */
+    fun categoryTerms(title: String, meta: SiteMeta, max: Int = 2): List<String> {
+        val primary = tagSet(meta.categories)
+        val secondary = tagSet(meta.tags)
+        val fromTitle = SUBJECTS.filter { it.titleRx.containsMatchIn(title) }
+        val inPrimary = SUBJECTS.filter { s -> s.tags.any { it in primary } }
+        val inSecondary = SUBJECTS.filter { s -> s.tags.any { it in secondary } }
+        val out = ArrayList<String>()
+        fromTitle.filter { t -> inPrimary.any { it.label == t.label } }.forEach { out.add(it.label) }
+        inPrimary.forEach { if (it.label !in out) out.add(it.label) }
+        fromTitle.filter { t -> inSecondary.any { it.label == t.label } }
+            .forEach { if (it.label !in out) out.add(it.label) }
+        if (primary.isEmpty() && secondary.isEmpty()) {
+            fromTitle.forEach { if (it.label !in out) out.add(it.label) }
+        }
+        return out.take(max)
+    }
+
+    /**
+     * How many of the category terms this row carries. Primary evidence is the row's
+     * explicit category field: a row that has one is judged on it alone, so a topic
+     * that is only a secondary tag, or only a word in its title, never promotes it.
+     * A row with no category field needs its tags and its title to agree. A row with
+     * neither stays name-only.
+     */
+    fun categoryHits(item: SimilarItem, terms: List<String>): Int {
+        val primary = tagSet(item.categories)
+        val secondary = tagSet(item.tags)
+        return terms.count { term ->
+            val subject = SUBJECTS.firstOrNull { it.label == term } ?: return@count false
+            when {
+                primary.isNotEmpty() -> subject.tags.any { it in primary }
+                secondary.isNotEmpty() ->
+                    subject.tags.any { it in secondary } && subject.titleRx.containsMatchIn(item.title)
+                else -> false
+            }
+        }
     }
 
     /**

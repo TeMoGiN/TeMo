@@ -165,6 +165,7 @@
     <string name="similar_adult_empty">مفيش فيديوهات مشابهة من مواقع البالغين</string>
     <string name="similar_group_adult">من مواقع البالغين</string>
     <string name="similar_group_performer">نفس الممثلة: %1$s</string>
+    <string name="similar_no_category">اللينك مافيهوش تصنيف، فرتّبت بالاسم بس</string>
     <string name="similar_no_performer">اللينك مافيهوش اسم ممثلة</string>
     <string name="similar_group_site">من الموقع نفسه: %1$s</string>
     <string name="similar_group_other">من مواقع أخرى</string>
