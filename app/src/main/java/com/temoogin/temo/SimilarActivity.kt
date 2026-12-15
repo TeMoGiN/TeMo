@@ -173,6 +173,25 @@ class SimilarActivity : AppCompatActivity() {
                 // have nothing to do with it, and their results were the noise.
                 val adult = category == SimilarCategory.ADULT
 
+                // Who the site itself says is in this video. An adult link is asked for
+                // its performers; a general one uses the credit line the actor field
+                // already carries. The name leads the screen when there is one.
+                val performer = if (adult) {
+                    withContext(Dispatchers.IO) {
+                        if (identity.extractorKey.lowercase(Locale.ROOT).startsWith("pornhub")) {
+                            SimilarHttp.pornhubPerformers(identity.videoId).firstOrNull().orEmpty()
+                        } else {
+                            ""
+                        }
+                    }
+                } else {
+                    actor
+                }
+                if (adult && performer.isBlank()) {
+                    val said = getString(R.string.similar_no_performer)
+                    sourceNote = if (sourceNote.isBlank()) said else said + " · " + sourceNote
+                }
+
                 // 1. The video's own page, on its own site. This is the list the page
                 //    itself shows beside the video, not a search for its name.
                 val site = SimilarRelated.siteOf(identity.webpageUrl)
@@ -186,7 +205,28 @@ class SimilarActivity : AppCompatActivity() {
                     emptyList()
                 }
 
-                // 2. Every other site of the same kind, asked at once with the title,
+                // 2. The performer's own videos first, by her name and kept only where
+                //    the site puts her name on the row.
+                val byPerformer = if (performer.isNotBlank()) {
+                    withContext(Dispatchers.IO) {
+                        if (adult) {
+                            SimilarHttp.pornhubByName(performer, FANOUT_LIMIT)
+                        } else {
+                            withTimeout(SEARCH_TIMEOUT_MS) {
+                                SimilarVideos.searchWith(
+                                    "ytsearch",
+                                    SimilarVideos.cleanTitle(performer),
+                                    FANOUT_LIMIT,
+                                    "temo-similar-lead"
+                                )
+                            }
+                        }
+                    }
+                } else {
+                    emptyList()
+                }
+
+                // 3. Every other site of the same kind, asked at once with the title,
                 //    collected into one list. The source's own site is left out here:
                 //    its list is the one above.
                 val skip = if (site != null) setOf(site.rowId) else emptySet()
@@ -214,14 +254,14 @@ class SimilarActivity : AppCompatActivity() {
                     }
                     byName = mergeOutcomes(all)
                     sourceNote = sourceSummary(all)
-                    second = if (actor.isNotBlank()) {
-                        searchGroup(SimilarVideos.cleanTitle(base + " " + actor))
-                    } else {
-                        channelGroup(identity)
-                    }
+                    // The performer's list already ran above; the channel is the other
+                    // thing worth showing when the type search found nothing.
+                    second = channelGroup(identity)
                 }
 
-                if (related.isEmpty() && others.isEmpty() && byName.isEmpty() && second.isEmpty()) {
+                if (byPerformer.isEmpty() && related.isEmpty() && others.isEmpty() &&
+                    byName.isEmpty() && second.isEmpty()
+                ) {
                     val reason = if (adult) {
                         null
                     } else {
@@ -249,6 +289,16 @@ class SimilarActivity : AppCompatActivity() {
                     }
                     if (fresh.isNotEmpty()) sections.add(label to fresh)
                 }
+                if (performer.isNotBlank()) {
+                    // She for the adult branch, he for a film's credit line: the two
+                    // labels are not the same word in Arabic.
+                    val label = if (adult) {
+                        getString(R.string.similar_group_performer, performer)
+                    } else {
+                        getString(R.string.similar_group_actor, performer)
+                    }
+                    addSection(label, byPerformer)
+                }
                 addSection(
                     if (site != null) {
                         getString(R.string.similar_group_site, site.label)
@@ -267,14 +317,7 @@ class SimilarActivity : AppCompatActivity() {
                 )
                 if (fellBack) {
                     addSection(getString(R.string.similar_group_title), byName)
-                    addSection(
-                        if (actor.isNotBlank()) {
-                            getString(R.string.similar_group_actor, actor)
-                        } else {
-                            getString(R.string.similar_group_channel)
-                        },
-                        second
-                    )
+                    addSection(getString(R.string.similar_group_channel), second)
                 }
 
                 render(sections, category)

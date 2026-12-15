@@ -99,12 +99,18 @@ object SimilarSources {
 
     /**
      * Host markers for the adult sites the engine names generically, so a link the
-     * engine calls "Generic" still lands on the right branch.
+     * engine calls "Generic" still lands on the right branch. They are matched against
+     * a host label, never against a URL, and in two classes: a marker short enough to
+     * sit inside an innocent word must be the whole label (xxx is a label, xxxl.com is
+     * a clothing shop), while a site name long enough to be unambiguous only has to
+     * start the label (pornhub, porn300, hentaihaven).
      */
-    private val ADULT_HOST_MARKERS = listOf(
-        "porn", "xxx", "xvideo", "xnxx", "xhamster", "redtube", "youporn", "spankbang",
-        "eporner", "tnaflix", "beeg", "tube8", "porntrex", "hclips", "txxx", "drtuber",
-        "sunporno", "motherless", "empflix", "hentai", "erotic", "onlyfans", "manyvids",
+    private val ADULT_EXACT_LABELS = setOf("xxx", "sexu", "xnxx", "beeg")
+
+    private val ADULT_LABEL_PREFIXES = listOf(
+        "porn", "xvideo", "xhamster", "redtube", "youporn", "spankbang", "eporner",
+        "tnaflix", "tube8", "porntrex", "hclips", "txxx", "drtuber", "sunporno",
+        "motherless", "empflix", "hentai", "erotic", "onlyfans", "manyvids",
         "chaturbate", "brazzers"
     )
 
@@ -136,7 +142,11 @@ object SimilarSources {
             return SimilarCategory.ADULT
         }
         val labels = host.split('.').filter { it.isNotEmpty() }
-        if (labels.any { label -> ADULT_HOST_MARKERS.any { label.contains(it) } }) {
+        if (labels.any { label ->
+                label in ADULT_EXACT_LABELS ||
+                    ADULT_LABEL_PREFIXES.any { label.startsWith(it) }
+            }
+        ) {
             return SimilarCategory.ADULT
         }
         if (MUSIC_HOSTS.any { host.endsWith(it) }) return SimilarCategory.MUSIC

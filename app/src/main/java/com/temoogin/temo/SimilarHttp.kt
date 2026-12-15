@@ -114,14 +114,47 @@ object SimilarHttp {
         return out
     }
 
-    private fun performers(row: JSONObject): String {
-        val list = row.optJSONArray("pornstars") ?: return ""
+    /**
+     * The performers the site itself names for a video: its own video_by_id record,
+     * which carries the same pornstars list the page shows. Empty when the site names
+     * nobody, which is a real answer for a solo scene and not a failure.
+     */
+    fun pornhubPerformers(videoId: String): List<String> {
+        if (videoId.isBlank()) return emptyList()
+        val root = getJson(
+            "https://www.pornhub.com/webmasters/video_by_id?id=" + encode(videoId) +
+                "&thumbsize=medium"
+        ) ?: return emptyList()
+        val video = root.optJSONObject("video") ?: return emptyList()
+        return performerNames(video)
+    }
+
+    /**
+     * Videos the site gives for a performer's name, kept only where that name is on the
+     * row: the site's search is fuzzy, so a name search returns scenes that have nothing
+     * to do with her, and those are exactly what the list must not show.
+     */
+    fun pornhubByName(name: String, limit: Int): List<SimilarItem> {
+        val wanted = name.trim().lowercase()
+        if (wanted.isEmpty()) return emptyList()
+        val rows = pornhub(name, limit * 2)
+        val named = rows.filter { row ->
+            row.channel.lowercase().contains(wanted) || row.title.lowercase().contains(wanted)
+        }
+        return named.take(limit)
+    }
+
+    private fun performers(row: JSONObject): String =
+        performerNames(row).take(3).joinToString(", ")
+
+    private fun performerNames(row: JSONObject): List<String> {
+        val list = row.optJSONArray("pornstars") ?: return emptyList()
         val names = ArrayList<String>()
         for (i in 0 until list.length()) {
             val name = list.optJSONObject(i)?.optString("pornstar_name").orEmpty().trim()
             if (name.isNotEmpty()) names.add(name)
         }
-        return names.take(3).joinToString(", ")
+        return names
     }
 
     /** "10:30" and "1:02:11" to seconds. */
