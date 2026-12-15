@@ -28,6 +28,11 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all { it.maxHeapSize = "384m" }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -70,4 +75,11 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
+}
+
+dependencies {
+    // A render harness: the real Activity drawn to a bitmap, so a screen can be
+    // inspected without a device. Not used by the app itself.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }
