@@ -24,11 +24,11 @@ class EpornerHttpsTest {
             "sources", JSONObject()
                 .put(
                     "mp4", JSONObject()
-                        .put("720p HD", JSONObject().put("src", "https://cdn.example.invalid/720.mp4")
+                        .put("720p HD", JSONObject().put("src", "https://vid.example.eporner.com/720.mp4")
                             .put("type", "video/mp4").put("labelShort", "720p"))
-                        .put("1080p HD", JSONObject().put("src", "https://cdn.example.invalid/1080.mp4")
+                        .put("1080p HD", JSONObject().put("src", "https://vid.example.eporner.com/1080.mp4")
                             .put("type", "video/mp4").put("labelShort", "1080p"))
-                        .put("240p", JSONObject().put("src", "http://cdn.example.invalid/240.mp4")
+                        .put("240p", JSONObject().put("src", "http://vid.example.eporner.com/240.mp4")
                             .put("type", "video/mp4").put("labelShort", "240p"))
                 )
         ).toString()
@@ -81,7 +81,7 @@ class EpornerHttpsTest {
                 "https://www.eporner.com/video-Fixture4/" to page,
                 "https://www.eporner.com/xhr/video/Fixture4?" to JSONObject().put("available", true)
                     .put("sources", JSONObject().put("mp4", JSONObject().put("360p",
-                        JSONObject().put("src", "http://cdn.example.invalid/360.mp4")))).toString()
+                        JSONObject().put("src", "http://vid.example.eporner.com/360.mp4")))).toString()
             )
         )
         assertNull(EpornerHttps.streams(url, cleartextOnly))
@@ -97,7 +97,7 @@ class EpornerHttpsTest {
         assertEquals(120L, meta.durationSec)
         assertEquals(3, meta.formats.size)
         assertTrue(meta.formats.all { it.direct && it.mediaUrl.startsWith("https://") })
-        assertEquals("https://cdn.example.invalid/1080.mp4", meta.formats.first().mediaUrl)
+        assertEquals("https://vid.example.eporner.com/1080.mp4", meta.formats.first().mediaUrl)
         assertEquals("best", meta.formats.first().formatSelector)
     }
 
@@ -107,5 +107,41 @@ class EpornerHttpsTest {
             fetch = fetch(mapOf("https://www.eporner.com/video-Fixture4/" to "<html>no player</html>")),
             identity = { null })
         assertNull(noStreams)
+    }
+
+    @Test fun onlyTheProvidersOwnHttpsMediaHostsAreAccepted() {
+        for (good in listOf(
+            "https://vid-s3-c50-ca-cdn.eporner.com/abc/1080.mp4",
+            "https://www.eporner.com/media/1080.mp4",
+            "https://vid.eporner.com./media/1080.mp4"
+        )) {
+            assertTrue(good, EpornerHttps.isProviderMedia(good))
+        }
+        for (bad in listOf(
+            "http://vid.eporner.com/media/1080.mp4",
+            "https://evil.example/media/1080.mp4",
+            "https://eporner.com.evil.example/media/1080.mp4",
+            "https://vid.eporner.com@evil.example/media/1080.mp4",
+            "https://vid.eporner.com:8443/media/1080.mp4",
+            "https://127.0.0.1/media/1080.mp4",
+            "https://192.168.1.5/eporner.com/1080.mp4",
+            "https://eporner.com/1080.mp4",
+            "https://vid.eporner.com/",
+            "not a url",
+            ""
+        )) {
+            assertFalse(bad, EpornerHttps.isProviderMedia(bad))
+        }
+    }
+
+    @Test fun theServiceFetchesADirectFileOnlyWhenItIsAProviderMediaAddress() {
+        val page = "https://www.eporner.com/video-Fixture4/scene/"
+        val media = "https://vid-s3-c50-ca-cdn.eporner.com/abc/1080.mp4"
+        assertEquals(media, DownloadService.downloadTarget(page, media, direct = true))
+        assertEquals(page, DownloadService.downloadTarget(page, "http://vid.eporner.com/1080.mp4", true))
+        assertEquals(page, DownloadService.downloadTarget(page, "https://evil.example/1080.mp4", true))
+        assertEquals(page, DownloadService.downloadTarget(page, "https://192.168.1.5/1080.mp4", true))
+        assertEquals(page, DownloadService.downloadTarget(page, media, direct = false))
+        assertEquals(page, DownloadService.downloadTarget(page, "", true))
     }
 }

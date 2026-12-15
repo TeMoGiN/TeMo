@@ -77,7 +77,7 @@ internal object EpornerHttps {
             for (key in group.keys()) {
                 val row = group.optJSONObject(key) ?: continue
                 val url = row.optString("src").trim()
-                if (!url.startsWith("https://")) continue
+                if (!isProviderMedia(url)) continue
                 val label = row.optString("labelShort").trim().ifBlank { key.trim() }
                 out.add(Stream(label = label, height = heightOf(key), url = url))
             }
@@ -123,6 +123,27 @@ internal object EpornerHttps {
             formats = formats,
             hasAudioOnly = false
         )
+    }
+
+    /**
+     * Whether [url] is a file on the provider's own media hosts over HTTPS.
+     *
+     * The quality list is handed to the engine as a direct link, so the address
+     * has to be the provider's own: HTTPS only, a host inside eporner.com, no
+     * credentials in the URL, no other port, and no bare address that could
+     * point anywhere on the phone's own network.
+     */
+    fun isProviderMedia(url: String): Boolean {
+        val uri = try { URI(url.trim()) } catch (_: Exception) { return false }
+        if (uri.scheme?.lowercase(Locale.ROOT) != "https") return false
+        if (uri.userInfo != null) return false
+        val port = uri.port
+        if (port != -1 && port != 443) return false
+        val host = uri.host?.lowercase(Locale.ROOT)?.removeSuffix(".") ?: return false
+        if (!host.endsWith(".eporner.com") || host == ".eporner.com") return false
+        if (host.removeSuffix(".eporner.com").isEmpty()) return false
+        if (host.all { it.isDigit() || it == '.' }) return false
+        return uri.path.orEmpty().trim('/').isNotBlank()
     }
 
     /** The value the page's own player sends: each 8-hex block, in base 36. */

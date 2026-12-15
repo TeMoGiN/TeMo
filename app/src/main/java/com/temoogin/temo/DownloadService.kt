@@ -55,6 +55,14 @@ class DownloadService : Service() {
         const val EXTRA_DURATION = "duration_sec"
         const val EXTRA_FORMAT_SIZE = "format_size"
         const val EXTRA_MEDIA_URL = "media_url"
+
+        /**
+         * The address the engine fetches: the stream's own file only when the app
+         * itself produced it and it is still a provider media address over HTTPS,
+         * otherwise the page link exactly as before.
+         */
+        internal fun downloadTarget(pageUrl: String, mediaUrl: String, direct: Boolean): String =
+            if (direct && EpornerHttps.isProviderMedia(mediaUrl)) mediaUrl else pageUrl
         /** The chosen stream's own URL is the file to fetch, not a size hint. */
         const val EXTRA_DIRECT = "direct"
         const val EXTRA_FILE = "file"
@@ -178,7 +186,7 @@ class DownloadService : Service() {
                 // A stream the provider handed us directly is fetched as itself;
                 // the page link would only send the engine back to the request
                 // that was reset in the first place.
-                val target = if (direct && mediaUrl.startsWith("https://")) mediaUrl else url
+                val target = downloadTarget(url, mediaUrl, direct)
                 val request = Downloader.buildRequest(
                     target, option, audioFormat, clipStartSec, clipEndSec, staging
                 )
