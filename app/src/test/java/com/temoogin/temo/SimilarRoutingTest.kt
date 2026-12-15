@@ -94,4 +94,28 @@ class SimilarRoutingTest {
         assertTrue(ar.getString(R.string.similar_no_performer).isNotBlank())
         assertTrue("the actor label is missing", ar.getString(R.string.similar_group_actor).isNotBlank())
     }
+
+    @Test
+    fun thePerformerComesFromTheNameDashTitleShape() {
+        // The link the TeMo agent tested with.
+        assertEquals("Alison Tyler",
+            SimilarVideos.performerFromTitle("Alison Tyler - It's Step mother's day"))
+        assertEquals("Alison Tyler",
+            SimilarVideos.performerFromTitle("Alison Tyler \u2013 Another scene"))
+        assertEquals("\u0646\u0648\u0631 \u0627\u0644\u0634\u0631\u064a\u0641",
+            SimilarVideos.performerFromTitle("\u0646\u0648\u0631 \u0627\u0644\u0634\u0631\u064a\u0641 - \u0645\u0634\u0647\u062f"))
+        assertEquals("", SimilarVideos.performerFromTitle("Studio 2024 - Something"))
+        assertEquals("", SimilarVideos.performerFromTitle("a simple sentence - more"))
+        assertEquals("", SimilarVideos.performerFromTitle("Single - Title"))
+        assertEquals("", SimilarVideos.performerFromTitle("No separator here at all"))
+    }
+
+    @Test
+    fun everyAdultSourceThatAnswersASearchIsInTheAdultBranch() {
+        val ids = SimilarSources.forCategory(context, SimilarCategory.ADULT)
+            .filter { it.searchable }.map { it.id.lowercase() }
+        for (expected in listOf("pornhub", "eporner", "txxx", "hclips")) {
+            assertTrue("adult search lost " + expected, ids.any { it.contains(expected) })
+        }
+    }
 }
